@@ -1,0 +1,6 @@
+{
+  "name": "EchoGuide",
+  "description": "An intelligent AI-powered Indian heritage travel platform featuring WebAR 3D monuments, camera scanner, live weather, interactive map, 7-day itinerary planner, multi-currency budget calculator, quizzes, and cultural storytelling.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

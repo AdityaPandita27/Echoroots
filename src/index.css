@@ -1,0 +1,321 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+    background-color: #FAF8F4;
+    color: #2C2420;
+    overflow-x: hidden;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ECHOROOTS DESIGN SYSTEM — Liquid Glass Utility Styles
+   Palette: Cream #FAF8F4 · Terracotta #C46A4A · Sage #7A9E7E
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Light Liquid Glass ── */
+.liquid-glass-light {
+  background: rgba(250, 248, 244, 0.78);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(196, 106, 74, 0.15);
+  box-shadow: 0 12px 40px -10px rgba(196, 106, 74, 0.06),
+              inset 0 1px 1px rgba(255, 255, 255, 0.8);
+}
+
+/* ── Dark Liquid Glass ── */
+.liquid-glass-dark {
+  background: rgba(44, 36, 32, 0.82);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid rgba(196, 106, 74, 0.18);
+  box-shadow: 0 16px 50px -12px rgba(0, 0, 0, 0.45),
+              inset 0 1px 1px rgba(212, 132, 94, 0.12);
+}
+
+/* ── Terracotta Accent Glass ── */
+.liquid-glass-orange {
+  background: linear-gradient(135deg, rgba(196, 106, 74, 0.88), rgba(180, 88, 56, 0.95));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 10px 30px -5px rgba(196, 106, 74, 0.35),
+              inset 0 1px 2px rgba(255, 255, 255, 0.4);
+}
+
+/* ── Light Card Glass ── */
+.liquid-glass-card-light {
+  background: rgba(250, 248, 244, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(196, 106, 74, 0.12);
+  box-shadow: 0 10px 30px rgba(196, 106, 74, 0.04),
+              inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+/* ── Dark Card Glass ── */
+.liquid-glass-card-dark {
+  background: rgba(44, 36, 32, 0.78);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(196, 106, 74, 0.15);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35),
+              inset 0 1px 1px rgba(212, 132, 94, 0.1);
+}
+
+/* ── Specular Glow ── */
+.glass-glow-orange {
+  box-shadow: 0 0 25px rgba(196, 106, 74, 0.3);
+}
+
+/* ── Text Gradients ── */
+.text-orange-gradient {
+  background: linear-gradient(135deg, #C46A4A 0%, #D4845E 50%, #B85838 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-cream-gradient {
+  background: linear-gradient(135deg, #FAF8F4 0%, #F0E8DC 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ECHOROOTS REUSABLE COMPONENT UTILITIES
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Glass Card (Light) ── */
+.er-glass-card {
+  background: rgba(250, 248, 244, 0.72);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid rgba(196, 106, 74, 0.12);
+  border-radius: 1.5rem;
+  box-shadow: 0 8px 32px rgba(196, 106, 74, 0.05),
+              inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: all 280ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.er-glass-card:hover {
+  box-shadow: 0 16px 48px rgba(196, 106, 74, 0.1),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border-color: rgba(196, 106, 74, 0.25);
+}
+
+/* ── Glass Card (Dark) ── */
+.er-glass-card-dark {
+  background: rgba(44, 36, 32, 0.78);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid rgba(196, 106, 74, 0.15);
+  border-radius: 1.5rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3),
+              inset 0 1px 0 rgba(212, 132, 94, 0.08);
+  transition: all 280ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.er-glass-card-dark:hover {
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4),
+              inset 0 1px 0 rgba(212, 132, 94, 0.12);
+  border-color: rgba(196, 106, 74, 0.3);
+}
+
+/* ── Pill Button Primary (Terracotta) ── */
+.er-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.5rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #C46A4A, #D4845E);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(196, 106, 74, 0.35);
+  transition: all 280ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.er-pill-btn:hover {
+  transform: scale(1.04);
+  box-shadow: 0 6px 28px rgba(196, 106, 74, 0.45);
+}
+
+.er-pill-btn:active {
+  transform: scale(0.97);
+}
+
+/* ── Pill Button Secondary (Outlined) ── */
+.er-pill-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.5rem;
+  border-radius: 9999px;
+  background: rgba(250, 248, 244, 0.1);
+  color: #F5EDE4;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  cursor: pointer;
+  transition: all 280ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.er-pill-btn-secondary:hover {
+  background: rgba(250, 248, 244, 0.2);
+  border-color: rgba(255, 255, 255, 0.35);
+  transform: scale(1.04);
+}
+
+/* ── Pill Button Green (Sage) ── */
+.er-pill-btn-green {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.5rem;
+  border-radius: 9999px;
+  background: #7A9E7E;
+  color: #1a2e1c;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(122, 158, 126, 0.3);
+  transition: all 280ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.er-pill-btn-green:hover {
+  transform: scale(1.04);
+  background: #8FB393;
+}
+
+/* ── Warm Radial Background Glow ── */
+.er-radial-glow {
+  position: relative;
+}
+
+.er-radial-glow::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 600px;
+  height: 600px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(196, 106, 74, 0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Section Header Badge ── */
+.er-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 9999px;
+  font-family: 'Plus Jakarta Sans', monospace;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.er-badge-terracotta {
+  background: rgba(196, 106, 74, 0.12);
+  border: 1px solid rgba(196, 106, 74, 0.25);
+  color: #C46A4A;
+}
+
+.er-badge-green {
+  background: rgba(122, 158, 126, 0.15);
+  border: 1px solid rgba(122, 158, 126, 0.35);
+  color: #7A9E7E;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SCROLLBAR — Warm Terracotta
+   ═══════════════════════════════════════════════════════════════ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(196, 106, 74, 0.2);
+  border-radius: 9999px;
+  backdrop-filter: blur(10px);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(196, 106, 74, 0.4);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ANIMATIONS
+   ═══════════════════════════════════════════════════════════════ */
+
+@keyframes float-subtle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-float {
+  animation: float-subtle 4s ease-in-out infinite;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(196, 106, 74, 0.08), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ACCESSIBILITY & FOCUS STYLES (WCAG 2.1 AA)
+   ═══════════════════════════════════════════════════════════════ */
+
+*:focus-visible {
+  outline: 2px solid #C46A4A !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
