@@ -72,7 +72,12 @@ async function handleOllamaChat(
 
   const systemInstruction = `You are Echo, the intelligent AI heritage guide for EchoRoots ("Travel Deeper. Discover Roots."). You specialize in Indian history, monuments, architecture, culture, weather, local foods, and heritage stories. Keep your responses engaging, culturally rich, helpful, and concise. Respond in language code: ${language || 'en'}.`;
 
-  const formattedPrompt = `${systemInstruction}\n\nUser Question: ${prompt}`;
+  let historyTranscript = '';
+  if (Array.isArray(history) && history.length > 0) {
+    historyTranscript = history.map((item) => `${item.sender === 'user' ? 'User' : 'Echo'}: ${item.text}`).join('\n') + '\n\n';
+  }
+
+  const formattedPrompt = `${systemInstruction}\n\n${historyTranscript}User Question: ${prompt}`;
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 12000); // 12-second timeout
@@ -140,9 +145,20 @@ async function handleGeminiTravelPlanning(
 
     const systemInstruction = `You are Echo, the expert AI travel planner for EchoRoots ("Travel Deeper. Discover Roots."). You specialize in crafting detailed, personalized travel itineraries across India. Include daily timetables, recommended monuments, local travel tips, cultural highlights, and budget estimates. Keep responses engaging and structured. Respond in language code: ${language || 'en'}.`;
 
+    const contents = [
+      ...history.map((item) => ({
+        role: item.sender === 'user' ? 'user' : 'model',
+        parts: [{ text: item.text }]
+      })),
+      {
+        role: 'user',
+        parts: [{ text: prompt }]
+      }
+    ];
+
     const response = await ai.models.generateContent({
       model: 'gemini-3.6-flash',
-      contents: prompt,
+      contents,
       config: {
         systemInstruction,
         temperature: 0.7
