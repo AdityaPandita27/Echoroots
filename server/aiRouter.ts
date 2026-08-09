@@ -1,5 +1,8 @@
 import { GoogleGenAI } from '@google/genai';
 import { validateAndSanitizeEchoRequest, sanitizeHistory, EchoRequestBody } from './sanitizer';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 export type RequestIntent = 'TRAVEL_PLANNING' | 'GENERAL';
 
