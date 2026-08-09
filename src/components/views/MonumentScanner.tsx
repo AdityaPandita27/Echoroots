@@ -223,10 +223,14 @@ export const MonumentScanner: React.FC<MonumentScannerProps> = ({
     try {
       let base64 = imageInput;
       if (!imageInput.startsWith('data:image/')) {
-        try {
-          base64 = await imageUrlToBase64(imageInput);
-        } catch (e) {
-          console.warn('[SCAN DEBUG] Could not convert image URL to base64:', e);
+        if (imageInput.startsWith('http://') || imageInput.startsWith('https://')) {
+          base64 = imageInput;
+        } else {
+          try {
+            base64 = await imageUrlToBase64(imageInput);
+          } catch (e) {
+            console.warn('[SCAN DEBUG] Could not convert image URL to base64:', e);
+          }
         }
       }
 

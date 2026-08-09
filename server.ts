@@ -80,6 +80,116 @@ app.post('/api/echo', async (req, res) => {
 });
 
 
+interface FetchedImageData {
+  base64: string;
+  mimeType: string;
+}
+
+function isDisallowedHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().trim();
+
+  if (
+    host === 'localhost' ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    host.endsWith('.localhost')
+  ) {
+    return true;
+  }
+
+  const cleanHost = host.replace(/^\[|\]$/g, '');
+  const ip4Match = cleanHost.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ip4Match) {
+    const [, a, b] = ip4Match.map(Number);
+    if (
+      a === 0 ||
+      a === 127 ||
+      a === 10 ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 169 && b === 254) ||
+      (a === 100 && b >= 64 && b <= 127)
+    ) {
+      return true;
+    }
+  }
+
+  if (
+    cleanHost === '::1' ||
+    cleanHost === '::' ||
+    cleanHost.startsWith('fe80:') ||
+    cleanHost.startsWith('fc00:') ||
+    cleanHost.startsWith('fd00:')
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+async function fetchImageAsBase64(urlStr: string, maxRedirects = 5): Promise<FetchedImageData | null> {
+  let currentUrl = urlStr;
+  for (let i = 0; i <= maxRedirects; i++) {
+    try {
+      const parsed = new URL(currentUrl);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        return null;
+      }
+
+      if (isDisallowedHost(parsed.hostname)) {
+        console.warn('[SCAN SERVER] Blocked fetch to internal/disallowed host:', parsed.hostname);
+        return null;
+      }
+
+      const response = await fetch(currentUrl, {
+        headers: {
+          'User-Agent': 'EchoRoots-MonumentScanner/1.0 (https://echoroots.org)'
+        },
+        redirect: 'manual'
+      });
+
+      if (response.status >= 300 && response.status < 400) {
+        const location = response.headers.get('location');
+        if (!location) return null;
+        currentUrl = new URL(location, currentUrl).toString();
+        continue;
+      }
+
+      if (!response.ok) {
+        console.warn('[SCAN SERVER] Failed to fetch image URL, status:', response.status);
+        return null;
+      }
+
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType && !contentType.startsWith('image/') && !contentType.includes('octet-stream')) {
+        console.warn('[SCAN SERVER] Fetched URL returned non-image content type:', contentType);
+        return null;
+      }
+
+      const mimeType = (contentType && contentType.startsWith('image/'))
+        ? contentType.split(';')[0].trim()
+        : 'image/jpeg';
+
+      const arrayBuffer = await response.arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+
+      if (buffer.length === 0 || buffer.length > 15 * 1024 * 1024) {
+        console.warn('[SCAN SERVER] Fetched image buffer invalid or exceeds limit:', buffer.length);
+        return null;
+      }
+
+      return {
+        base64: buffer.toString('base64'),
+        mimeType
+      };
+    } catch (err: any) {
+      console.warn('[SCAN SERVER] Error fetching image URL server-side:', err?.message || err);
+      return null;
+    }
+  }
+  return null;
+}
+
 // Monument Vision Scanner Endpoint
 app.post('/api/scan', async (req, res) => {
   try {
@@ -95,9 +205,27 @@ app.post('/api/scan', async (req, res) => {
       });
     }
 
-    const mimeMatch = imageBase64.match(/^data:(image\/[a-zA-Z0-9+-]+);base64,/);
-    const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-    const cleanBase64 = imageBase64.replace(/^data:image\/[a-zA-Z0-9+-]+;base64,/, '').trim().replace(/[\r\n\s]/g, '');
+    let mimeType = 'image/jpeg';
+    let cleanBase64 = '';
+
+    const isUrl = typeof imageBase64 === 'string' && (imageBase64.startsWith('http://') || imageBase64.startsWith('https://'));
+
+    if (isUrl) {
+      const fetched = await fetchImageAsBase64(imageBase64);
+      if (!fetched) {
+        return res.json({
+          monumentId: 'UNKNOWN',
+          confidence: 0.0,
+          aiNotes: 'Could not fetch image from the provided URL.'
+        });
+      }
+      cleanBase64 = fetched.base64;
+      mimeType = fetched.mimeType;
+    } else {
+      const mimeMatch = imageBase64.match(/^data:(image\/[a-zA-Z0-9+-]+);base64,/);
+      mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+      cleanBase64 = imageBase64.replace(/^data:image\/[a-zA-Z0-9+-]+;base64,/, '').trim().replace(/[\r\n\s]/g, '');
+    }
 
     const promptText = `You are an expert architectural historian specializing in Indian heritage landmarks.
 Analyze the uploaded image and determine if it depicts one of the candidate monuments listed below with high visual certainty.
