@@ -63,7 +63,7 @@ export const HomeNavbar: React.FC<HomeNavbarProps> = ({
               <Sparkles className="w-4 h-4 text-white" />
             </div>
             <span className="text-base font-extrabold tracking-tight text-[#2C2420] group-hover:text-[#C46A4A] transition-colors duration-280">
-              EchoGuide
+              EchoRoots
             </span>
           </button>
 
