@@ -1,4 +1,4 @@
-# EchoRoots 🏛️✨
+# EchoRoots 
 
 > **Travel Deeper. Discover Roots.**
 
@@ -6,7 +6,7 @@
 
 ---
 
-## 🚀 Key Features
+## Key Features
 
 * **📷 Heritage Vision Scanner:** Upload or capture live photos of 30+ Indian monuments for AI-powered architectural identification and visual confidence scoring using Google Gemini Vision.
 * **🤖 Dual AI Assistant (Echo AI):**
@@ -19,7 +19,7 @@
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 * **Frontend:** React 19, TypeScript, Vite 6, Tailwind CSS v4, Framer Motion
 * **3D & Maps:** Three.js, Leaflet / OpenStreetMap
