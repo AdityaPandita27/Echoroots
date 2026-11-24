@@ -137,6 +137,17 @@ export interface Monument {
   translations?: Partial<Record<LanguageCode, MonumentLocalizedContent>>;
 }
 
+export interface StateLocalizedContent {
+  name: string;
+  capital: string;
+  region: string;
+  tagline: string;
+  description: string;
+  bestMonths?: string[];
+  keyCulture?: string[];
+  traditionalFood?: string[];
+}
+
 export interface IndianState {
   code: string;
   name: string;
@@ -150,6 +161,7 @@ export interface IndianState {
   monumentIds: string[];
   bannerImage: string;
   coordinates: Coordinates;
+  translations?: Partial<Record<LanguageCode, StateLocalizedContent>>;
 }
 
 export interface WeatherData {
@@ -288,6 +300,29 @@ export interface ApiServiceStatus {
   exchangeRateApi: { connected: boolean; provider: string; message: string };
 }
 
+export interface WaypointLocalizedContent {
+  name: string;
+  description: string;
+  tips: string;
+  recommendedStopDuration?: string;
+}
+
+export interface RouteLocalizedContent {
+  name: string;
+  subtitle: string;
+  region: string;
+  estimatedDuration: string;
+  description: string;
+  waypoints?: Record<string, WaypointLocalizedContent>;
+  offlineAudioGuideSnippet?: {
+    title: string;
+    narrator?: string;
+    transcript: string;
+  };
+  offlineHighlights?: string[];
+  offlineEmergencyContacts?: { title: string; number: string }[];
+}
+
 export interface RouteWaypoint {
   id: string;
   name: string;
@@ -325,6 +360,7 @@ export interface HeritageRoute {
     minLng: number;
     maxLng: number;
   };
+  translations?: Partial<Record<LanguageCode, RouteLocalizedContent>>;
 }
 
 export interface DownloadedMapPack {

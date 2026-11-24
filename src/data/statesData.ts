@@ -182,5 +182,35 @@ export const INDIAN_STATES_DATABASE: IndianState[] = [
     monumentIds: ['nalanda-mahavihara', 'bodh-gaya'],
     bannerImage: 'https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&w=1200&q=80',
     coordinates: { lat: 25.5941, lng: 85.1376 }
+  },
+  {
+    code: 'UK',
+    name: 'Uttarakhand',
+    capital: 'Dehradun',
+    region: 'North',
+    tagline: 'Devbhoomi — Land of the Gods & Himalayan Shrines',
+    description: 'Cradled in the majestic Garhwal and Kumaon Himalayas, sacred pilgrimage hub of Char Dham including Badrinath and Kedarnath, serene alpine meadows, and the source of holy Ganges.',
+    bestMonths: ['May', 'June', 'September', 'October'],
+    keyCulture: ['Garhwali & Kumaoni Folk Songs', 'Aipan Art', 'Kumbh Mela at Haridwar', 'Ganga Aarti at Rishikesh'],
+    traditionalFood: ['Kafuli', 'Chainsoo', 'Bal Mithai of Almora', 'Singodi', 'Aaloo ke Gutke'],
+    monumentIds: ['badrinath', 'kedarnath'],
+    bannerImage: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=80',
+    coordinates: { lat: 30.3165, lng: 78.0322 }
+  },
+  {
+    code: 'JK',
+    name: 'Jammu and Kashmir',
+    capital: 'Srinagar',
+    region: 'North',
+    tagline: 'Paradise on Earth — Valleys, Lakes & Holy Caves',
+    description: 'Famed for tranquil Dal Lake shikaras, snow-draped Pir Panjal peaks, sacred Amarnath cave shrine, Pashmina shawls, and rich Kashmiri heritage.',
+    bestMonths: ['April', 'May', 'June', 'September', 'October'],
+    keyCulture: ['Sufiana Kalam', 'Khatamband Woodwork', 'Pashmina & Kani Weaving', 'Rouf Dance'],
+    traditionalFood: ['Wazwan Feast', 'Rogan Josh', 'Kashmiri Dum Aloo', 'Kahwa Tea', 'Modur Pulao'],
+    monumentIds: ['amarnath'],
+    bannerImage: 'https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=1200&q=80',
+    coordinates: { lat: 34.0837, lng: 74.7973 }
   }
 ];
+
+export { getLocalizedState, getLocalizedStateName, ALL_INDIAN_STATES_AND_UTS_NAMES, STATE_TRANSLATIONS } from './stateTranslations';

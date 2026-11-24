@@ -1,6 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { HeritageRoute, DownloadedMapPack, RouteWaypoint, LanguageCode } from '../../types';
-import { HERITAGE_ROUTES_DATABASE } from '../../data/heritageRoutesData';
+import {
+  HERITAGE_ROUTES_DATABASE,
+  getLocalizedRoute,
+  getRegionLabel,
+  getOfflineUIString,
+  getDownloadStepText
+} from '../../data/heritageRoutesData';
 import { useTranslation } from '../../hooks/useTranslation';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import {
@@ -45,6 +51,27 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const leafletMapRef = useRef<any>(null);
 
+  // Derived localized active route
+  const locActiveRoute = useMemo(() => {
+    return activeRouteMap ? getLocalizedRoute(activeRouteMap, language) : null;
+  }, [activeRouteMap, language]);
+
+  // Derived localized downloading route
+  const locDownloadingRoute = useMemo(() => {
+    return downloadingRoute ? getLocalizedRoute(downloadingRoute, language) : null;
+  }, [downloadingRoute, language]);
+
+  // Derived localized selected waypoint
+  const locSelectedWaypoint = useMemo(() => {
+    if (!selectedWaypoint || !locActiveRoute) return null;
+    return locActiveRoute.waypoints.find((w) => w.id === selectedWaypoint.id) || selectedWaypoint;
+  }, [selectedWaypoint, locActiveRoute]);
+
+  // Derived all localized routes
+  const localizedRoutes = useMemo(() => {
+    return HERITAGE_ROUTES_DATABASE.map((route) => getLocalizedRoute(route, language));
+  }, [language]);
+
   // Load storage & state on mount
   useEffect(() => {
     refreshDownloadedPacks();
@@ -70,11 +97,11 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
   const handleStartDownload = async (route: HeritageRoute) => {
     setDownloadingRoute(route);
     setDownloadProgress(5);
-    setDownloadStepMsg('Starting offline map pack download...');
+    setDownloadStepMsg(getDownloadStepText(5, language));
 
-    await downloadRouteMapPack(route, (progress, stepMsg) => {
+    await downloadRouteMapPack(route, (progress) => {
       setDownloadProgress(progress);
-      setDownloadStepMsg(stepMsg);
+      setDownloadStepMsg(getDownloadStepText(progress, language));
     });
 
     setTimeout(() => {
@@ -84,7 +111,8 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
   };
 
   const handleDeletePack = (routeId: string) => {
-    if (confirm('Delete this offline map pack from device storage?')) {
+    const confirmPrompt = getOfflineUIString('deleteConfirm', language) || 'Delete this offline map pack from device storage?';
+    if (confirm(confirmPrompt)) {
       deleteDownloadedMapPack(routeId);
       refreshDownloadedPacks();
       if (activeRouteMap?.id === routeId) {
@@ -93,21 +121,38 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
     }
   };
 
-  // Filter routes
-  const filteredRoutes = HERITAGE_ROUTES_DATABASE.filter((route) => {
-    const matchesRegion = selectedRegion === 'ALL' || route.region === selectedRegion;
-    const matchesQuery =
-      route.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      route.subtitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      route.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesRegion && matchesQuery;
-  });
+  // Filter routes: matches both canonical English fields and localized strings
+  const filteredRoutes = useMemo(() => {
+    return localizedRoutes.filter((locRoute, idx) => {
+      const originalRoute = HERITAGE_ROUTES_DATABASE[idx];
+      const matchesRegion =
+        selectedRegion === 'ALL' ||
+        originalRoute.region === selectedRegion ||
+        locRoute.region === selectedRegion;
+
+      const q = searchQuery.toLowerCase().trim();
+      if (!q) return matchesRegion;
+
+      const matchesQuery =
+        locRoute.name.toLowerCase().includes(q) ||
+        locRoute.subtitle.toLowerCase().includes(q) ||
+        locRoute.description.toLowerCase().includes(q) ||
+        locRoute.waypoints.some(
+          (wp) => wp.name.toLowerCase().includes(q) || wp.description.toLowerCase().includes(q)
+        ) ||
+        originalRoute.name.toLowerCase().includes(q) ||
+        originalRoute.subtitle.toLowerCase().includes(q) ||
+        originalRoute.description.toLowerCase().includes(q);
+
+      return matchesRegion && matchesQuery;
+    });
+  }, [localizedRoutes, selectedRegion, searchQuery]);
 
   const storageUsage = getOfflineStorageUsage();
 
   // Initialize Leaflet Map for Active Route
   useEffect(() => {
-    if (!activeRouteMap || typeof window === 'undefined') return;
+    if (!locActiveRoute || typeof window === 'undefined') return;
 
     const loadLeafletMapForRoute = async () => {
       if (!(window as any).L) {
@@ -132,7 +177,7 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
       }
 
       // Calculate Map Center based on first waypoint
-      const firstWp = activeRouteMap.waypoints[0]?.coordinates || { lat: 20.5937, lng: 78.9629 };
+      const firstWp = locActiveRoute.waypoints[0]?.coordinates || { lat: 20.5937, lng: 78.9629 };
       const map = L.map(mapContainerRef.current, {
         center: [firstWp.lat, firstWp.lng],
         zoom: 7,
@@ -147,7 +192,7 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
       }).addTo(map);
 
       // Draw Polyline for Route
-      const polyline = L.polyline(activeRouteMap.routePathCoordinates, {
+      const polyline = L.polyline(locActiveRoute.routePathCoordinates, {
         color: '#C46A4A',
         weight: 5,
         opacity: 0.9,
@@ -157,7 +202,7 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
       map.fitBounds(polyline.getBounds(), { padding: [40, 40] });
 
       // Add Numbered Markers for Waypoints
-      activeRouteMap.waypoints.forEach((wp, idx) => {
+      locActiveRoute.waypoints.forEach((wp, idx) => {
         const isStart = wp.type === 'start';
         const isEnd = wp.type === 'end';
         const markerBg = isStart ? '#7A9E7E' : isEnd ? '#ef4444' : '#C46A4A';
@@ -194,7 +239,16 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
     };
 
     loadLeafletMapForRoute();
-  }, [activeRouteMap]);
+  }, [locActiveRoute]);
+
+  const stopsLabel = getOfflineUIString('stops', language) || 'Stops';
+  const packsLabel = getOfflineUIString('packs', language) || 'Packs';
+  const narratorLabel = getOfflineUIString('narrator', language) || 'Narrator';
+  const stopDurationLabel = getOfflineUIString('stopDuration', language) || 'Stop';
+  const monumentSpecsLabel = getOfflineUIString('monumentSpecs', language) || 'Monument Specs';
+  const indiaLabel = getOfflineUIString('india', language) || 'INDIA';
+  const simulatedOfflineDesc = getOfflineUIString('simulatedOfflineDesc', language) ||
+    'Network connectivity is simulated as lost. Only locally downloaded map packs will render routes & audio.';
 
   return (
     <div className="space-y-8 pb-16">
@@ -208,7 +262,7 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
           <h1 className="text-2xl sm:text-3xl font-bold text-[#2C2420] dark:text-[#F5EDE4]">
             {t['downloadableRouteMapsTitle'] || 'Downloadable Heritage Route Maps'}
           </h1>
-          <p className="text-xs sm:text-sm opacity-80 mt-1 max-w-xl">
+          <p className="text-xs sm:text-sm opacity-80 mt-1 max-w-xl leading-relaxed">
             {t['downloadableRouteMapsSubtitle'] || 'Save vector map tiles, offline turn-by-turn waypoints, historical audio guides, and emergency contacts directly to your device for zero-connectivity travels.'}
           </p>
         </div>
@@ -218,7 +272,7 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
           <div className="pr-4 border-r border-[#C46A4A]/20">
             <div className="text-[10px] text-[#C46A4A] uppercase font-bold">{t['localCacheStorage'] || 'LOCAL CACHE STORAGE'}</div>
             <div className="text-base font-bold">
-              {storageUsage.totalMB} MB <span className="text-xs text-[#C46A4A] font-bold">({storageUsage.packCount} Packs)</span>
+              {storageUsage.totalMB} MB <span className="text-xs text-[#C46A4A] font-bold">({storageUsage.packCount} {packsLabel})</span>
             </div>
           </div>
 
@@ -233,7 +287,7 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
               className={`w-12 h-6 rounded-full transition-colors relative p-0.5 cursor-pointer ${
                 isOfflineSimulated ? 'bg-rose-500' : 'bg-[#C46A4A]/30 border border-[#C46A4A]/50'
               }`}
-              title="Toggle Simulated Offline Mode"
+              title={t['toggleSimulatedOfflineTooltip'] || 'Toggle Simulated Offline Mode'}
             >
               <div
                 className={`w-5 h-5 rounded-full bg-white shadow-md transform transition-transform ${
@@ -251,7 +305,7 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
           <div className="flex items-center gap-3">
             <span className="text-lg">⚡</span>
             <div>
-              <span className="font-bold uppercase">{t['simulatedOfflineActive'] || 'SIMULATED OFFLINE MODE ACTIVE'}</span> — Network connectivity is simulated as lost. Only locally downloaded map packs will render routes & audio.
+              <span className="font-bold uppercase">{t['simulatedOfflineActive'] || 'SIMULATED OFFLINE MODE ACTIVE'}</span> — {simulatedOfflineDesc}
             </div>
           </div>
           <button
@@ -264,18 +318,18 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
       )}
 
       {/* ACTIVE ROUTE MAP EXPLORER */}
-      {activeRouteMap && (
+      {locActiveRoute && (
         <div className="rounded-[2.5rem] bg-[#FAF8F4]/95 dark:bg-[#1E1B18]/95 border-2 border-[#C46A4A] overflow-hidden shadow-2xl animate-fade-in space-y-4 p-6 sm:p-8">
           {/* Top Bar */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-[#C46A4A]/20">
             <div>
               <div className="inline-flex items-center gap-2 text-xs text-[#C46A4A] uppercase font-bold">
                 <span>📍 {t['offlineRouteMap'] || 'OFFLINE ROUTE MAP'}</span>
-                <span>• {activeRouteMap.totalDistanceKm} KM</span>
-                <span>• {activeRouteMap.estimatedDuration}</span>
+                <span>• {locActiveRoute.totalDistanceKm} KM</span>
+                <span>• {locActiveRoute.estimatedDuration}</span>
               </div>
-              <h2 className="text-2xl font-bold text-[#2C2420] dark:text-[#F5EDE4]">{activeRouteMap.name}</h2>
-              <p className="text-xs text-[#C46A4A] font-semibold">{activeRouteMap.subtitle}</p>
+              <h2 className="text-2xl font-bold text-[#2C2420] dark:text-[#F5EDE4]">{locActiveRoute.name}</h2>
+              <p className="text-xs text-[#C46A4A] font-semibold">{locActiveRoute.subtitle}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -286,7 +340,10 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
                 🖨️ {t['printableRoutePass'] || 'Printable Route Pass'}
               </button>
               <button
-                onClick={() => setActiveRouteMap(null)}
+                onClick={() => {
+                  setActiveRouteMap(null);
+                  setSelectedWaypoint(null);
+                }}
                 className="px-4 py-2.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-500 text-xs font-semibold hover:bg-rose-500 hover:text-white transition-all cursor-pointer"
               >
                 ✕ {t['closeMapView'] || 'Close Map View'}
@@ -301,7 +358,7 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
               <div ref={mapContainerRef} className="w-full h-full z-10" />
 
               {/* Waypoint Clicked Popup */}
-              {selectedWaypoint && (
+              {locSelectedWaypoint && (
                 <div className="absolute top-4 left-4 z-20 w-80 p-4 rounded-3xl bg-[#FAF8F4]/95 dark:bg-[#1E1B18]/95 border-2 border-[#C46A4A] shadow-2xl text-[#2C2420] dark:text-[#F5EDE4] space-y-2 animate-fade-in">
                   <div className="flex justify-between items-center">
                     <span className="text-[10px] text-[#C46A4A] uppercase font-bold">
@@ -309,22 +366,22 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
                     </span>
                     <button
                       onClick={() => setSelectedWaypoint(null)}
-                      className="text-xs opacity-60 hover:opacity-100"
+                      className="text-xs opacity-60 hover:opacity-100 cursor-pointer"
                     >
                       ✕
                     </button>
                   </div>
-                  <h4 className="text-base font-bold">{selectedWaypoint.name}</h4>
-                  <p className="text-xs opacity-80">{selectedWaypoint.description}</p>
+                  <h4 className="text-base font-bold">{locSelectedWaypoint.name}</h4>
+                  <p className="text-xs opacity-80 leading-relaxed">{locSelectedWaypoint.description}</p>
                   
                   <div className="pt-2 border-t border-[#C46A4A]/20 flex justify-between items-center text-[10px]">
-                    <span className="text-[#C46A4A] font-bold">⏱️ Stop: {selectedWaypoint.recommendedStopDuration}</span>
-                    {selectedWaypoint.monumentId && onSelectMonumentById && (
+                    <span className="text-[#C46A4A] font-bold">⏱️ {stopDurationLabel}: {locSelectedWaypoint.recommendedStopDuration}</span>
+                    {locSelectedWaypoint.monumentId && onSelectMonumentById && (
                       <button
-                        onClick={() => onSelectMonumentById(selectedWaypoint.monumentId!)}
+                        onClick={() => onSelectMonumentById(locSelectedWaypoint.monumentId!)}
                         className="er-pill-btn text-[10px]"
                       >
-                        Monument Specs →
+                        {monumentSpecsLabel} →
                       </button>
                     )}
                   </div>
@@ -342,14 +399,14 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
                     <span>{t['offlineVoiceBriefing'] || 'OFFLINE VOICE BRIEFING'}</span>
                   </div>
                   <span className="text-[10px] opacity-60">
-                    {activeRouteMap.offlineAudioGuideSnippet.duration}
+                    {locActiveRoute.offlineAudioGuideSnippet.duration}
                   </span>
                 </div>
                 <div className="text-sm font-bold">
-                  {activeRouteMap.offlineAudioGuideSnippet.title}
+                  {locActiveRoute.offlineAudioGuideSnippet.title}
                 </div>
                 <div className="text-[10px] opacity-70">
-                  Narrator: {activeRouteMap.offlineAudioGuideSnippet.narrator}
+                  {narratorLabel}: {locActiveRoute.offlineAudioGuideSnippet.narrator}
                 </div>
 
                 <div className="flex items-center gap-2 pt-1">
@@ -370,13 +427,13 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
                 {isPlayingAudio && (
                   <div className="p-3 rounded-2xl bg-[#C46A4A]/20 border border-[#C46A4A]/40 text-xs text-[#C46A4A] font-semibold animate-pulse flex items-center justify-between">
                     <span>{t['playingCachedAudio'] || 'Playing cached audio file...'}</span>
-                    <span>🔊 0:42 / {activeRouteMap.offlineAudioGuideSnippet.duration}</span>
+                    <span>🔊 0:42 / {locActiveRoute.offlineAudioGuideSnippet.duration}</span>
                   </div>
                 )}
 
                 {showTranscript && (
                   <div className="p-3 rounded-2xl bg-[#C46A4A]/10 border border-[#C46A4A]/20 text-xs italic leading-relaxed">
-                    "{activeRouteMap.offlineAudioGuideSnippet.transcript}"
+                    "{locActiveRoute.offlineAudioGuideSnippet.transcript}"
                   </div>
                 )}
               </div>
@@ -384,14 +441,14 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
               {/* Waypoints Step-by-Step */}
               <div className="space-y-2">
                 <div className="text-xs text-[#C46A4A] uppercase font-bold">
-                  {t['stepByStepWaypoints'] || 'STEP-BY-STEP WAYPOINTS'} ({activeRouteMap.waypoints.length})
+                  {t['stepByStepWaypoints'] || 'STEP-BY-STEP WAYPOINTS'} ({locActiveRoute.waypoints.length})
                 </div>
-                {activeRouteMap.waypoints.map((wp, idx) => (
+                {locActiveRoute.waypoints.map((wp, idx) => (
                   <div
                     key={wp.id}
                     onClick={() => setSelectedWaypoint(wp)}
                     className={`p-4 rounded-3xl border transition-all cursor-pointer ${
-                      selectedWaypoint?.id === wp.id
+                      locSelectedWaypoint?.id === wp.id
                         ? 'bg-[#C46A4A]/20 border-[#C46A4A] shadow-md scale-[1.01]'
                         : 'bg-[#C46A4A]/5 border-[#C46A4A]/15 hover:border-[#C46A4A]/40'
                     }`}
@@ -404,7 +461,7 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
                         <div className="text-xs font-bold truncate">
                           {wp.name}
                         </div>
-                        <div className="text-[10px] opacity-70 line-clamp-2 mt-0.5">
+                        <div className="text-[10px] opacity-70 line-clamp-2 mt-0.5 leading-snug">
                           {wp.description}
                         </div>
                         <div className="text-[10px] text-[#C46A4A] font-semibold mt-1">
@@ -423,7 +480,7 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
                   <span>{t['offlineEmergencyContacts'] || 'OFFLINE EMERGENCY CONTACTS'}</span>
                 </div>
                 <div className="space-y-1.5">
-                  {activeRouteMap.offlineEmergencyContacts.map((c, i) => (
+                  {locActiveRoute.offlineEmergencyContacts.map((c, i) => (
                     <div key={i} className="flex justify-between items-center text-xs">
                       <span className="opacity-80 truncate pr-2">{c.title}:</span>
                       <a href={`tel:${c.number}`} className="text-[#C46A4A] font-bold hover:underline shrink-0">
@@ -451,7 +508,9 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
                   : 'bg-[#C46A4A]/10 text-[#2C2420] dark:text-[#F5EDE4] hover:bg-[#C46A4A]/20 border border-[#C46A4A]/20'
               }`}
             >
-              {reg === 'ALL' ? `🌍 ${t['allRegions'] || 'ALL REGIONS'}` : reg}
+              {reg === 'ALL'
+                ? `🌍 ${t['allRegions'] || 'ALL REGIONS'}`
+                : getRegionLabel(reg, language)}
             </button>
           ))}
         </div>
@@ -481,6 +540,13 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
                   src={route.coverImage}
                   alt={route.name}
                   monumentName={route.name}
+                  fallbackSrc={
+                    route.id === 'golden-triangle'
+                      ? '/images/humayuns_tomb.jpg'
+                      : route.id === 'desert-forts'
+                      ? '/images/hawa_mahal.jpg'
+                      : undefined
+                  }
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
@@ -489,7 +555,7 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
                 {/* Region & Size Badges */}
                 <div className="absolute top-3 left-3 flex gap-2">
                   <span className="px-3 py-1 rounded-full bg-black/60 border border-[#C46A4A]/30 text-[#D4845E] text-[10px] uppercase font-bold backdrop-blur-md">
-                    {route.region} INDIA
+                    {route.region} {indiaLabel}
                   </span>
                   <span className="px-3 py-1 rounded-full bg-black/60 border border-[#7A9E7E]/30 text-[#7A9E7E] text-[10px] font-bold backdrop-blur-md">
                     💾 {route.downloadSizeMB} MB
@@ -527,7 +593,7 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
                   </div>
                   <div>
                     <div className="text-[10px] opacity-60">{t['waypointsLabel'] || 'WAYPOINTS'}</div>
-                    <div className="text-xs font-bold text-[#7A9E7E]">{route.waypoints.length} Stops</div>
+                    <div className="text-xs font-bold text-[#7A9E7E]">{route.waypoints.length} {stopsLabel}</div>
                   </div>
                 </div>
 
@@ -565,7 +631,7 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
       </div>
 
       {/* DOWNLOADING PROGRESS MODAL */}
-      {downloadingRoute && (
+      {locDownloadingRoute && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in">
           <div className="relative w-full max-w-md p-6 rounded-3xl bg-[#FAF8F4] dark:bg-[#1E1B18] border-2 border-[#C46A4A] shadow-2xl text-[#2C2420] dark:text-[#F5EDE4] space-y-5 text-center">
             <div className="w-14 h-14 rounded-full bg-[#C46A4A]/20 border border-[#C46A4A] text-[#C46A4A] flex items-center justify-center text-2xl mx-auto animate-bounce">
@@ -576,7 +642,7 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
               <h3 className="text-lg font-bold">
                 {t['downloadingOfflineMapPack'] || 'Downloading Offline Map Pack'}
               </h3>
-              <p className="text-xs font-semibold text-[#C46A4A] mt-1">{downloadingRoute.name}</p>
+              <p className="text-xs font-semibold text-[#C46A4A] mt-1">{locDownloadingRoute.name}</p>
             </div>
 
             {/* Progress Bar */}
@@ -588,7 +654,7 @@ export const OfflineRoutesView: React.FC<OfflineRoutesViewProps> = ({
                 />
               </div>
               <div className="flex justify-between text-[10px] opacity-80">
-                <span>{downloadStepMsg}</span>
+                <span>{downloadStepMsg || getDownloadStepText(downloadProgress, language)}</span>
                 <span className="font-bold text-[#C46A4A]">{downloadProgress}%</span>
               </div>
             </div>

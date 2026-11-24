@@ -10,7 +10,7 @@ export const HERITAGE_ROUTES_DATABASE: HeritageRoute[] = [
     estimatedDuration: '4 - 5 Days',
     description: 'India’s most famous historic corridor spanning Mughal imperial capitals, Rajput hill forts, and marble mausoleums. Complete offline vector tiles, turn-by-turn waypoint coordinates, and voice briefings included.',
     downloadSizeMB: 18.4,
-    coverImage: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/TAJ_MAHAL_AGRA_INDIA.jpg/1200px-TAJ_MAHAL_AGRA_INDIA.jpg',
+    coverImage: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1200&q=80',
     waypoints: [
       {
         id: 'gt-w1',
@@ -264,7 +264,7 @@ export const HERITAGE_ROUTES_DATABASE: HeritageRoute[] = [
     estimatedDuration: '5 Days',
     description: 'A deeply spiritual and educational pilgrimage tracing the life of Lord Buddha and the ruins of the world’s earliest international residential university.',
     downloadSizeMB: 17.1,
-    coverImage: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Mahabodhi_Temple_Bodhgaya.jpg/1200px-Mahabodhi_Temple_Bodhgaya.jpg',
+    coverImage: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mahabodhi_Temple%2C_Bodhgaya.jpg?width=1200',
     waypoints: [
       {
         id: 'bc-w1',
@@ -345,7 +345,7 @@ export const HERITAGE_ROUTES_DATABASE: HeritageRoute[] = [
     estimatedDuration: '5 Days',
     description: 'Journey across Rajasthan’s golden sand dunes connecting massive UNESCO hill fortresses and yellow sandstone castles.',
     downloadSizeMB: 19.8,
-    coverImage: 'https://images.unsplash.com/photo-1628108427958-38435166f296?auto=format&fit=crop&w=1200&q=80',
+    coverImage: 'https://commons.wikimedia.org/wiki/Special:FilePath/Jaisalmer_Fort_Rajasthan.jpg?width=1200',
     waypoints: [
       {
         id: 'df-w1',
@@ -425,7 +425,7 @@ export const HERITAGE_ROUTES_DATABASE: HeritageRoute[] = [
     estimatedDuration: '6 Days',
     description: 'High-altitude mountain road journey along Garhwal Himalayas visiting ancient alpine temples and holy river confluences.',
     downloadSizeMB: 24.5,
-    coverImage: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Kedarnath_Temple_with_mountain.jpg/1200px-Kedarnath_Temple_with_mountain.jpg',
+    coverImage: 'https://commons.wikimedia.org/wiki/Special:FilePath/Kedarnath_Temple.jpg?width=1200',
     waypoints: [
       {
         id: 'hs-w1',
@@ -499,3 +499,11 @@ export const HERITAGE_ROUTES_DATABASE: HeritageRoute[] = [
     }
   }
 ];
+
+export {
+  getLocalizedRoute,
+  ROUTE_TRANSLATIONS,
+  getRegionLabel,
+  getOfflineUIString,
+  getDownloadStepText
+} from './routeTranslations';
