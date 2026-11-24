@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { IndianState, Monument, LanguageCode } from '../../types';
 import { INDIAN_STATES_DATABASE } from '../../data/statesData';
-import { MONUMENTS_DATABASE } from '../../data/monumentsData';
+import { MONUMENTS_DATABASE, getLocalizedMonument } from '../../data/monumentsData';
 import { useTranslation } from '../../hooks/useTranslation';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 
@@ -17,7 +17,7 @@ export const StateExplorer: React.FC<StateExplorerProps> = ({ onSelectMonument, 
 
   const stateMonuments = MONUMENTS_DATABASE.filter(
     (m) => m.state.toLowerCase() === activeState.name.toLowerCase()
-  );
+  ).map((m) => getLocalizedMonument(m, language));
 
   return (
     <div className="space-y-8 pb-12">

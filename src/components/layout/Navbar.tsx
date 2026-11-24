@@ -135,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => setIsDarkMode(!isDarkMode)}
                 className="w-8 h-8 rounded-full bg-[#C46A4A]/10 border border-[#C46A4A]/25 text-[#C46A4A] flex items-center justify-center hover:bg-[#C46A4A] hover:text-white transition-all duration-280 cursor-pointer"
                 title={t['toggleTheme'] || 'Toggle Theme'}
-                aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                aria-label={isDarkMode ? (t['switchToLightMode'] || 'Switch to light mode') : (t['switchToDarkMode'] || 'Switch to dark mode')}
               >
                 {isDarkMode ? '🌙' : '☀️'}
               </button>
@@ -153,7 +153,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Mobile Menu Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label={mobileMenuOpen ? 'Close mobile menu' : 'Open mobile menu'}
+              aria-label={mobileMenuOpen ? (t['closeMobileMenu'] || 'Close mobile menu') : (t['openMobileMenu'] || 'Open mobile menu')}
               aria-expanded={mobileMenuOpen}
               className="xl:hidden w-10 h-10 rounded-2xl bg-[#C46A4A]/10 border border-[#C46A4A]/25 text-[#C46A4A] flex items-center justify-center cursor-pointer font-bold"
             >

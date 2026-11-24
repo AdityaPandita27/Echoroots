@@ -314,7 +314,7 @@ export const JourneyPlanner: React.FC<JourneyPlannerProps> = ({
                 setStartCity(e.target.value);
                 setValidationError(null);
               }}
-              placeholder="e.g. New Delhi, Mumbai, Jaipur"
+              placeholder={t['startLocationPlaceholder'] || 'e.g. New Delhi, Mumbai, Jaipur'}
               className="w-full px-4 py-3 rounded-2xl bg-white dark:bg-[#2C2420] border border-[#C46A4A]/20 text-[#2C2420] dark:text-[#F5EDE4] text-sm focus:outline-none focus:border-[#C46A4A] transition-colors"
             />
           </div>
@@ -331,7 +331,7 @@ export const JourneyPlanner: React.FC<JourneyPlannerProps> = ({
                 setValidationError(null);
                 setNoMatchingMonuments(false);
               }}
-              placeholder="e.g. Rajasthan, Tamil Nadu, Delhi, Agra"
+              placeholder={t['destinationRegionPlaceholder'] || 'e.g. Rajasthan, Tamil Nadu, Delhi, Agra'}
               className="w-full px-4 py-3 rounded-2xl bg-white dark:bg-[#2C2420] border border-[#C46A4A]/20 text-[#2C2420] dark:text-[#F5EDE4] text-sm focus:outline-none focus:border-[#C46A4A] transition-colors"
             />
           </div>

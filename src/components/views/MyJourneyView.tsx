@@ -1,6 +1,6 @@
 import React from 'react';
 import { Monument, TripItinerary, CurrencyCode, LanguageCode, ViewMode, MockSupportTransaction } from '../../types';
-import { MONUMENTS_DATABASE } from '../../data/monumentsData';
+import { MONUMENTS_DATABASE, getLocalizedMonument } from '../../data/monumentsData';
 import { formatCurrency } from '../../services/currencyService';
 import { useTranslation } from '../../hooks/useTranslation';
 import { ImageWithFallback } from '../common/ImageWithFallback';
@@ -30,7 +30,7 @@ export const MyJourneyView: React.FC<MyJourneyViewProps> = ({
   currency,
   language = 'en'
 }) => {
-  const savedMonuments = MONUMENTS_DATABASE.filter((m) => savedMonumentIds.includes(m.id));
+  const savedMonuments = MONUMENTS_DATABASE.filter((m) => savedMonumentIds.includes(m.id)).map((m) => getLocalizedMonument(m, language));
   const t = useTranslation(language);
 
   const completedQuizEntries = Object.entries(completedQuizzes);

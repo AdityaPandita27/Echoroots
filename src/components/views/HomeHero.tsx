@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ViewMode, Monument, LanguageCode, CurrencyCode } from '../../types';
-import { MONUMENTS_DATABASE } from '../../data/monumentsData';
+import { MONUMENTS_DATABASE, getLocalizedMonument } from '../../data/monumentsData';
 import { useTranslation } from '../../hooks/useTranslation';
 import { formatCurrency } from '../../services/currencyService';
 import { ImageWithFallback } from '../common/ImageWithFallback';
@@ -35,17 +35,24 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
   const statesList = ['ALL', 'Rajasthan', 'Uttar Pradesh', 'Delhi', 'Gujarat', 'Karnataka', 'Tamil Nadu', 'Maharashtra', 'Madhya Pradesh', 'Odisha', 'Telangana', 'Punjab', 'West Bengal', 'Bihar'];
 
   const filteredMonuments = MONUMENTS_DATABASE.filter((m) => {
+    const locM = getLocalizedMonument(m, language);
     const matchesState = selectedStateFilter === 'ALL' || m.state === selectedStateFilter;
+    const q = searchQuery.toLowerCase();
     const matchesQuery =
       searchQuery.trim() === '' ||
-      m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.state.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.era.toLowerCase().includes(searchQuery.toLowerCase());
+      locM.name.toLowerCase().includes(q) ||
+      m.name.toLowerCase().includes(q) ||
+      (m.hindiName && m.hindiName.includes(searchQuery)) ||
+      locM.location.toLowerCase().includes(q) ||
+      locM.state.toLowerCase().includes(q) ||
+      locM.era.toLowerCase().includes(q);
     return matchesState && matchesQuery;
-  });
+  }).map((m) => getLocalizedMonument(m, language));
 
-  const tajMahalMonument = MONUMENTS_DATABASE.find((m) => m.id === 'taj_mahal') || MONUMENTS_DATABASE[0];
+  const tajMahalMonument = React.useMemo(() => {
+    const base = MONUMENTS_DATABASE.find((m) => m.id === 'taj_mahal') || MONUMENTS_DATABASE[0];
+    return getLocalizedMonument(base, language);
+  }, [language]);
 
   return (
     <div className="space-y-12 pb-16">
@@ -284,7 +291,8 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
                             ? 'bg-[#C46A4A] border-[#C46A4A] text-white shadow-lg'
                             : 'bg-black/40 border-white/25 text-white hover:bg-[#C46A4A]'
                         }`}
-                        title={isSaved ? 'Remove from Saved' : 'Save Monument'}
+                        title={isSaved ? (t['removeFromSavedTooltip'] || 'Remove from Saved') : (t['saveMonumentTooltip'] || 'Save Monument')}
+                        aria-label={isSaved ? (t['removeFromSavedTooltip'] || 'Remove from Saved') : (t['saveMonumentTooltip'] || 'Save Monument')}
                       >
                         {isSaved ? '🔖' : '📑'}
                       </button>

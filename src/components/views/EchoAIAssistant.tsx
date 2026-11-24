@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChatMessage, Monument, LanguageCode } from '../../types';
 import { sendQueryToEcho } from '../../services/echoAIService';
-import { MONUMENTS_DATABASE } from '../../data/monumentsData';
+import { MONUMENTS_DATABASE, getLocalizedMonument } from '../../data/monumentsData';
 import { useTranslation } from '../../hooks/useTranslation';
 
 interface ExtendedChatMessage extends ChatMessage {
@@ -132,7 +132,7 @@ export const EchoAIAssistant: React.FC<EchoAIAssistantProps> = ({
                 {t['echoTitle'] || 'ECHO AI HERITAGE COMPANION'}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full bg-[#7A9E7E]/20 border border-[#7A9E7E]/40 text-[9px] font-bold text-[#7A9E7E] tracking-widest uppercase">
-                GEMINI 3.6 FLASH
+                {t['echoBadgeAI'] || 'GROQ AI'}
               </span>
             </div>
             <p className="text-xs opacity-70 mt-0.5 line-clamp-1">
@@ -155,7 +155,7 @@ export const EchoAIAssistant: React.FC<EchoAIAssistantProps> = ({
             onClick={() => handleSendMessage(`Tell me about the history, architecture, and cultural importance of ${activeMonument.name}`)}
             className="px-3 py-1 rounded-xl bg-[#C46A4A] text-white font-bold text-[10px] uppercase hover:bg-[#B85838] transition-colors cursor-pointer shrink-0"
           >
-            Ask Echo →
+            {t['askEchoBtn'] || 'Ask Echo →'}
           </button>
         </div>
       )}
@@ -191,7 +191,10 @@ export const EchoAIAssistant: React.FC<EchoAIAssistantProps> = ({
         {messages.map((msg) => {
           const isEcho = msg.sender === 'echo';
           const suggestedMonu = msg.monumentSuggestion
-            ? MONUMENTS_DATABASE.find((m) => m.id === msg.monumentSuggestion)
+            ? (() => {
+                const raw = MONUMENTS_DATABASE.find((m) => m.id === msg.monumentSuggestion);
+                return raw ? getLocalizedMonument(raw, language) : null;
+              })()
             : null;
 
           return (

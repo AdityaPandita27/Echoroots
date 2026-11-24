@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Monument, CurrencyCode, WeatherData, LanguageCode } from '../../types';
-import { MONUMENTS_DATABASE } from '../../data/monumentsData';
+import { MONUMENTS_DATABASE, getLocalizedMonument } from '../../data/monumentsData';
 import { INDIAN_STATES_DATABASE } from '../../data/statesData';
 import { formatCurrency } from '../../services/currencyService';
-import { fetchLiveWeather } from '../../services/weatherService';
+import { fetchLiveWeather, translateWeatherCondition } from '../../services/weatherService';
 import { useTranslation } from '../../hooks/useTranslation';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { 
@@ -44,11 +44,111 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
 }) => {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const leafletMapRef = useRef<any>(null);
+  const markersGroupRef = useRef<any>(null);
   const [selectedState, setSelectedState] = useState<string>('ALL');
   const [selectedMonument, setSelectedMonument] = useState<Monument | null>(null);
   const [siteWeather, setSiteWeather] = useState<WeatherData | null>(null);
   const [loadingWeather, setLoadingWeather] = useState<boolean>(false);
   const t = useTranslation(language);
+
+  const STATE_NAMES_TRANSLATIONS: Record<string, Record<string, string>> = {
+    hi: {
+      'Rajasthan': 'राजस्थान', 'Uttar Pradesh': 'उत्तर प्रदेश', 'Delhi (NCT)': 'दिल्ली',
+      'Gujarat': 'गुजरात', 'Tamil Nadu': 'तमिलनाडु', 'Maharashtra': 'महाराष्ट्र',
+      'Karnataka': 'कर्नाटक', 'Punjab': 'पंजाब', 'West Bengal': 'पश्चिम बंगाल',
+      'Bihar': 'बिहार', 'Uttarakhand': 'उत्तराखंड', 'Jammu and Kashmir': 'जम्मू और कश्मीर',
+      'Odisha': 'ओडिशा', 'Madhya Pradesh': 'मध्य प्रदेश', 'Telangana': 'तेलंगाना'
+    },
+    ja: {
+      'Rajasthan': 'ラージャスターン州', 'Uttar Pradesh': 'ウッタル・プラデーシュ州', 'Delhi (NCT)': 'デリー',
+      'Gujarat': 'グジャラート州', 'Tamil Nadu': 'タミル・ナードゥ州', 'Maharashtra': 'マハーラーシュトラ州',
+      'Karnataka': 'カルナータカ州', 'Punjab': 'パンジャーブ州', 'West Bengal': '西ベンガル州',
+      'Bihar': 'ビハール州', 'Uttarakhand': 'ウッタラーカンド州', 'Jammu and Kashmir': 'ジャンムー・カシミール州',
+      'Odisha': 'オリッサ州', 'Madhya Pradesh': 'マディヤ・プラデーシュ州', 'Telangana': 'テランガーナ州'
+    },
+    ko: {
+      'Rajasthan': '라자스탄주', 'Uttar Pradesh': '우타르프라데시주', 'Delhi (NCT)': '델리',
+      'Gujarat': '구자라트주', 'Tamil Nadu': '타밀나두주', 'Maharashtra': '마하라슈트라주',
+      'Karnataka': '카르나타카주', 'Punjab': '펀자브주', 'West Bengal': '서벵골주',
+      'Bihar': '비하르주', 'Uttarakhand': '우타라칸드주', 'Jammu and Kashmir': '잠무 카슈미르',
+      'Odisha': '오디샤주', 'Madhya Pradesh': '마디아프라데시주', 'Telangana': '텔랑가나주'
+    },
+    zh: {
+      'Rajasthan': '拉贾斯坦邦', 'Uttar Pradesh': '北方邦', 'Delhi (NCT)': '德里',
+      'Gujarat': '古吉拉特邦', 'Tamil Nadu': '泰米尔纳德邦', 'Maharashtra': '马哈拉施特拉邦',
+      'Karnataka': '卡纳塔克邦', 'Punjab': '旁遮普邦', 'West Bengal': '西孟加拉邦',
+      'Bihar': '比哈尔邦', 'Uttarakhand': '北阿坎德邦', 'Jammu and Kashmir': '查谟和克什米尔',
+      'Odisha': '奥迪沙邦', 'Madhya Pradesh': '中央邦', 'Telangana': '特伦甘纳邦'
+    },
+    ru: {
+      'Rajasthan': 'Раджастхан', 'Uttar Pradesh': 'Уттар-Прадеш', 'Delhi (NCT)': 'Дели',
+      'Gujarat': 'Гуджарат', 'Tamil Nadu': 'Тамилнад', 'Maharashtra': 'Махараштра',
+      'Karnataka': 'Карнатака', 'Punjab': 'Пенджаб', 'West Bengal': 'Западная Бенгалия',
+      'Bihar': 'Бихар', 'Uttarakhand': 'Уттаракханд', 'Jammu and Kashmir': 'Джамму и Кашмир',
+      'Odisha': 'Одиша', 'Madhya Pradesh': 'Мадхья-Прадеш', 'Telangana': 'Телангана'
+    },
+    ar: {
+      'Rajasthan': 'راجستان', 'Uttar Pradesh': 'أوتار براديش', 'Delhi (NCT)': 'دلهي',
+      'Gujarat': 'غوجارات', 'Tamil Nadu': 'تاميل نادو', 'Maharashtra': 'ماهاراشترا',
+      'Karnataka': 'كارناتاكا', 'Punjab': 'البنجاب', 'West Bengal': 'البنغال الغربية',
+      'Bihar': 'بيهار', 'Uttarakhand': 'أوتاراخند', 'Jammu and Kashmir': 'جامو وكشمير',
+      'Odisha': 'أوديشا', 'Madhya Pradesh': 'ماديا براديش', 'Telangana': 'تيلانجانا'
+    }
+  };
+
+  const renderMarkers = (map: any, lang: LanguageCode | string) => {
+    const L = (window as any).L;
+    if (!L || !map) return;
+
+    if (!markersGroupRef.current) {
+      markersGroupRef.current = L.layerGroup().addTo(map);
+    }
+    markersGroupRef.current.clearLayers();
+
+    MONUMENTS_DATABASE.forEach((rawMonument) => {
+      const monument = getLocalizedMonument(rawMonument, lang);
+      const customIcon = L.divIcon({
+        className: 'custom-heritage-marker',
+        html: `<div style="
+          width: 22px;
+          height: 22px;
+          background: #C46A4A;
+          border: 2px solid #ffffff;
+          border-radius: 50%;
+          box-shadow: 0 0 16px rgba(196, 106, 74, 0.8);
+          cursor: pointer;
+          transition: transform 0.2s ease;
+        "></div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+
+      const marker = L.marker([monument.coordinates.lat, monument.coordinates.lng], {
+        icon: customIcon
+      });
+
+      // Tooltip on hover
+      marker.bindTooltip(
+        `<div style="font-family: inherit; font-size: 11px; font-weight: 700; color: #1E1B18; padding: 2px 4px;">${monument.name}</div>`,
+        { direction: 'top', offset: [0, -10], opacity: 0.95 }
+      );
+
+      // Popup on click
+      marker.bindPopup(
+        `<div style="font-family: inherit; font-size: 12px; color: #1E1B18; min-width: 160px; padding: 3px;">
+          <strong style="color: #C46A4A; font-size: 13px; display: block; margin-bottom: 2px;">${monument.name}</strong>
+          <span style="font-size: 11px; color: #555; display: block; margin-bottom: 4px;">📍 ${monument.location}</span>
+          <span style="font-size: 10px; color: #666; line-height: 1.35; display: block;">${monument.shortDescription.slice(0, 95)}...</span>
+        </div>`
+      );
+
+      marker.on('click', () => {
+        handleSelectMonument(rawMonument);
+      });
+
+      marker.addTo(markersGroupRef.current);
+    });
+  };
 
   // Initialize Leaflet Map
   useEffect(() => {
@@ -91,35 +191,18 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
       }).addTo(map);
 
       // Add Custom Terracotta Markers
-      MONUMENTS_DATABASE.forEach((monument) => {
-        const customIcon = L.divIcon({
-          className: 'custom-heritage-marker',
-          html: `<div style="
-            width: 22px;
-            height: 22px;
-            background: #C46A4A;
-            border: 2px solid #ffffff;
-            border-radius: 50%;
-            box-shadow: 0 0 16px rgba(196, 106, 74, 0.8);
-            cursor: pointer;
-            transition: transform 0.2s ease;
-          "></div>`,
-          iconSize: [22, 22],
-          iconAnchor: [11, 11]
-        });
-
-        const marker = L.marker([monument.coordinates.lat, monument.coordinates.lng], {
-          icon: customIcon
-        }).addTo(map);
-
-        marker.on('click', () => {
-          handleSelectMonument(monument);
-        });
-      });
+      renderMarkers(map, language);
     };
 
     loadLeaflet();
   }, []);
+
+  // Update markers when language changes
+  useEffect(() => {
+    if (leafletMapRef.current) {
+      renderMarkers(leafletMapRef.current, language);
+    }
+  }, [language]);
 
   // Fetch live weather when selected monument changes
   useEffect(() => {
@@ -166,7 +249,13 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
   };
 
   // Featured quick picks for empty state
-  const quickPicks = MONUMENTS_DATABASE.slice(0, 5);
+  const quickPicks = React.useMemo(() => {
+    return MONUMENTS_DATABASE.slice(0, 5).map((m) => getLocalizedMonument(m, language));
+  }, [language]);
+
+  const activeMonument = React.useMemo(() => {
+    return selectedMonument ? getLocalizedMonument(selectedMonument, language) : null;
+  }, [selectedMonument, language]);
 
   return (
     <div className="space-y-6 pb-2 text-[#2C2420] dark:text-[#F5EDE4] max-w-full mx-auto">
@@ -204,7 +293,7 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
             <option value="ALL">{t['allIndiaOption'] || '🌟 ALL INDIA (34+ MONUMENTS)'}</option>
             {INDIAN_STATES_DATABASE.map((st) => (
               <option key={st.code} value={st.code} className="bg-[#2C2420] text-white">
-                {st.name} ({st.capital})
+                {STATE_NAMES_TRANSLATIONS[language]?.[st.name] || st.name} ({st.capital})
               </option>
             ))}
           </select>
@@ -219,10 +308,10 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
           <div ref={mapContainerRef} className="w-full h-full z-10" />
 
           {/* Active selection banner overlay at top left of map */}
-          {selectedMonument && (
+          {activeMonument && (
             <div className="absolute top-4 left-4 z-20 px-4 py-2 rounded-full bg-[#1E1B18]/90 border border-[#C46A4A]/40 text-xs font-semibold text-stone-200 backdrop-blur-md shadow-xl flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-[#C46A4A] animate-ping" />
-              <span>Selected: <strong className="text-white">{selectedMonument.name}</strong></span>
+              <span>{t['selectedMonumentLabel'] || 'Selected:'} <strong className="text-white">{activeMonument.name}</strong></span>
             </div>
           )}
         </div>
@@ -283,14 +372,14 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
           )}
 
           {/* STATE B: ACTIVE MONUMENT SELECTED */}
-          {selectedMonument && (
+          {activeMonument && (
             <div className="space-y-5 animate-fade-in">
               
               {/* Top Bar with Deselect Button */}
               <div className="flex justify-between items-center pb-2 border-b border-[#C46A4A]/15">
                 <span className="text-[10px] text-[#C46A4A] uppercase font-bold tracking-wider flex items-center gap-1">
                   <MapPin className="w-3 h-3" />
-                  <span>{selectedMonument.location}, {selectedMonument.state}</span>
+                  <span>{activeMonument.location}, {activeMonument.state}</span>
                 </span>
                 <button
                   onClick={() => setSelectedMonument(null)}
@@ -304,9 +393,9 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
               {/* Monument Banner Image with Badges */}
               <div className="relative h-44 rounded-2xl overflow-hidden border border-[#C46A4A]/20 shadow-md">
                 <ImageWithFallback
-                  src={selectedMonument.imageUrl}
-                  alt={selectedMonument.name}
-                  monumentName={selectedMonument.name}
+                  src={activeMonument.imageUrl}
+                  alt={activeMonument.name}
+                  monumentName={activeMonument.name}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
@@ -314,18 +403,18 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
 
                 <div className="absolute top-3 left-3 right-3 flex justify-between items-center">
                   <span className="px-3 py-1 rounded-full bg-black/60 border border-[#C46A4A]/30 text-[#D4845E] text-[10px] font-bold uppercase backdrop-blur-md">
-                    {selectedMonument.state}
+                    {activeMonument.state}
                   </span>
-                  {selectedMonument.isUnescoHeritage && (
+                  {activeMonument.isUnescoHeritage && (
                     <span className="px-3 py-1 rounded-full bg-[#7A9E7E]/90 text-white text-[10px] font-bold shadow-md">
-                      UNESCO WORLD HERITAGE
+                      {t['unescoHeritage'] || 'UNESCO WORLD HERITAGE'}
                     </span>
                   )}
                 </div>
 
                 <div className="absolute bottom-3 left-3 right-3">
                   <h2 className="text-xl font-extrabold text-white leading-snug drop-shadow-md">
-                    {selectedMonument.name}
+                    {activeMonument.name}
                   </h2>
                 </div>
               </div>
@@ -333,10 +422,10 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
               {/* Era & Builder */}
               <div className="text-xs space-y-1">
                 <div className="text-[#C46A4A] font-semibold">
-                  Built in {selectedMonument.era} by {selectedMonument.builder || 'Ancient Royal Masters'}
+                  {t['builtIn'] || 'Built in'} {activeMonument.era} {t['by'] || 'by'} {activeMonument.builder || t['ancientRoyalMasters'] || 'Ancient Royal Masters'}
                 </div>
                 <p className="text-[#2C2420]/75 dark:text-[#F5EDE4]/75 leading-relaxed">
-                  {selectedMonument.shortDescription}
+                  {activeMonument.shortDescription}
                 </p>
               </div>
 
@@ -348,7 +437,7 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
                     <span>{t['entryTicket'] || 'ENTRY TICKET'}</span>
                   </div>
                   <div className="text-xs font-bold text-[#C46A4A]">
-                    {formatCurrency(selectedMonument.avgTicketPriceINR || selectedMonument.entryFeeINR || 0, currency)}
+                    {formatCurrency(activeMonument.avgTicketPriceINR || activeMonument.entryFeeINR || 0, currency)}
                   </div>
                 </div>
 
@@ -358,7 +447,7 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
                     <span>{t['visitingHours'] || 'VISITING HOURS'}</span>
                   </div>
                   <div className="text-xs font-bold text-[#7A9E7E] truncate">
-                    {selectedMonument.visitingHours || '06:00 AM - 06:00 PM'}
+                    {activeMonument.visitingHours || '06:00 AM - 06:00 PM'}
                   </div>
                 </div>
 
@@ -368,7 +457,7 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
                     <span>{t['bestSeason'] || 'BEST SEASON'}</span>
                   </div>
                   <div className="text-xs font-bold text-[#D4845E] truncate">
-                    {selectedMonument.bestMonthsToVisit?.slice(0, 2).join(', ') || 'Oct - Mar'}
+                    {activeMonument.bestMonthsToVisit?.slice(0, 2).join(', ') || 'Oct - Mar'}
                   </div>
                 </div>
 
@@ -378,7 +467,7 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
                     <span>{t['architectureLabel'] || 'ARCHITECTURE'}</span>
                   </div>
                   <div className="text-xs font-bold truncate">
-                    {selectedMonument.architectureStyle || selectedMonument.era}
+                    {activeMonument.architectureStyle || activeMonument.era}
                   </div>
                 </div>
               </div>
@@ -401,7 +490,9 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
                       <span className="text-3xl">☀️</span>
                       <div>
                         <div className="text-xl font-extrabold text-[#7A9E7E]">{siteWeather.tempC}°C</div>
-                        <div className="text-[10px] uppercase opacity-75">{siteWeather.condition}</div>
+                        <div className="text-[10px] uppercase opacity-75">
+                          {translateWeatherCondition(siteWeather.condition, t)}
+                        </div>
                       </div>
                     </div>
                     <div className="text-right text-[10px] opacity-75 space-y-0.5">
@@ -417,13 +508,13 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
               </div>
 
               {/* Quick Facts */}
-              {selectedMonument.historicalFacts && selectedMonument.historicalFacts.length > 0 && (
+              {(activeMonument.historicalFacts || activeMonument.interestingFacts) && (
                 <div className="space-y-2 pt-1">
                   <span className="text-[10px] text-[#C46A4A] uppercase font-bold tracking-wider block">
                     {t['quickHistoricalFacts'] || 'QUICK HISTORICAL FACTS:'}
                   </span>
                   <ul className="text-xs space-y-1.5 text-[#2C2420]/80 dark:text-[#F5EDE4]/80">
-                    {selectedMonument.historicalFacts.slice(0, 2).map((fact, fIdx) => (
+                    {(activeMonument.historicalFacts || activeMonument.interestingFacts || []).slice(0, 2).map((fact, fIdx) => (
                       <li key={fIdx} className="flex items-start gap-1.5">
                         <span className="text-[#C46A4A] font-bold">▸</span>
                         <span className="leading-snug">{fact}</span>
@@ -436,7 +527,7 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
               {/* Action Buttons */}
               <div className="space-y-2 pt-2 border-t border-[#C46A4A]/15">
                 <button
-                  onClick={() => onSelectMonument(selectedMonument)}
+                  onClick={() => onSelectMonument(activeMonument)}
                   className="w-full er-pill-btn justify-center text-xs"
                 >
                   <span>{t['openDetails'] || 'Open Details'}</span>
@@ -444,7 +535,7 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
                 </button>
 
                 <button
-                  onClick={() => onAskEcho ? onAskEcho(selectedMonument) : null}
+                  onClick={() => onAskEcho ? onAskEcho(activeMonument) : null}
                   className="w-full px-4 py-2.5 rounded-full bg-[#1E1B18] border border-[#C46A4A] text-[#C46A4A] text-xs font-bold hover:bg-[#C46A4A] hover:text-white cursor-pointer transition-all duration-280 flex items-center justify-center gap-2"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
@@ -456,7 +547,7 @@ export const HeritageMap: React.FC<HeritageMapProps> = ({
                     onClick={onPlanJourney}
                     className="w-full er-pill-btn-green justify-center text-xs"
                   >
-                    <span>Plan Journey to {selectedMonument.name}</span>
+                    <span>{t['planJourney'] || 'Plan Journey'}</span>
                   </button>
                 )}
               </div>

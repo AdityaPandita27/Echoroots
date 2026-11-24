@@ -1,4 +1,5 @@
-import { Monument } from '../types';
+import { Monument, LanguageCode } from '../types';
+import { MONUMENT_TRANSLATIONS } from './monumentTranslations';
 
 export const MONUMENTS_DATABASE: Monument[] = [
   {
@@ -1979,3 +1980,66 @@ export const MONUMENTS_DATABASE: Monument[] = [
     avgTicketPriceINR: 0
   }
 ];
+
+// Attach translations to each monument in MONUMENTS_DATABASE
+MONUMENTS_DATABASE.forEach((m) => {
+  m.historicalFacts = m.historicalFacts || m.interestingFacts || [];
+  m.translations = {
+    en: MONUMENT_TRANSLATIONS.en[m.id],
+    hi: MONUMENT_TRANSLATIONS.hi[m.id],
+    fr: MONUMENT_TRANSLATIONS.fr[m.id],
+    ja: MONUMENT_TRANSLATIONS.ja[m.id],
+    es: MONUMENT_TRANSLATIONS.es[m.id],
+    de: MONUMENT_TRANSLATIONS.de[m.id],
+    it: MONUMENT_TRANSLATIONS.it[m.id],
+    pt: MONUMENT_TRANSLATIONS.pt[m.id],
+    ko: MONUMENT_TRANSLATIONS.ko[m.id],
+    zh: MONUMENT_TRANSLATIONS.zh[m.id],
+    ru: MONUMENT_TRANSLATIONS.ru[m.id],
+    ar: MONUMENT_TRANSLATIONS.ar[m.id]
+  };
+});
+
+/**
+ * Returns a fully localized clone of the monument for the specified language.
+ * Covers name, location, state, era, builder, shortDescription, fullHistory,
+ * architectureDetails, culturalSignificance, whyFamous, bestMonthsReason, nearbyAttractions, and historical facts.
+ */
+export function getLocalizedMonument(monument: Monument, language: LanguageCode | string = 'en'): Monument {
+  if (!monument) return monument;
+  const lang = (language || 'en') as LanguageCode;
+  const t = monument.translations?.[lang] || MONUMENT_TRANSLATIONS[lang]?.[monument.id];
+
+  if (!t) {
+    if (lang === 'hi' && monument.hindiName) {
+      return {
+        ...monument,
+        name: monument.hindiName,
+        historicalFacts: monument.historicalFacts || monument.interestingFacts || []
+      };
+    }
+    return {
+      ...monument,
+      historicalFacts: monument.historicalFacts || monument.interestingFacts || []
+    };
+  }
+
+  return {
+    ...monument,
+    name: t.name || (lang === 'hi' && monument.hindiName ? monument.hindiName : monument.name),
+    location: t.location || monument.location,
+    state: t.state || monument.state,
+    era: t.era || monument.era,
+    builder: t.builder || monument.builder,
+    shortDescription: t.shortDescription || monument.shortDescription,
+    description: t.description || t.shortDescription || monument.shortDescription,
+    fullHistory: t.fullHistory || monument.fullHistory,
+    architectureDetails: t.architectureDetails || monument.architectureDetails,
+    culturalSignificance: t.culturalSignificance || monument.culturalSignificance,
+    whyFamous: t.whyFamous || monument.whyFamous,
+    bestMonthsReason: t.bestMonthsReason || monument.bestMonthsReason,
+    nearbyAttractions: t.nearbyAttractions && t.nearbyAttractions.length > 0 ? t.nearbyAttractions : monument.nearbyAttractions,
+    interestingFacts: t.interestingFacts || t.historicalFacts || monument.interestingFacts,
+    historicalFacts: t.historicalFacts || t.interestingFacts || monument.interestingFacts
+  };
+}

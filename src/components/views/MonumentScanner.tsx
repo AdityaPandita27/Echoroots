@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Monument, LanguageCode } from '../../types';
 import { scanMonumentImage, ScanResult } from '../../services/visionService';
-import { MONUMENTS_DATABASE } from '../../data/monumentsData';
+import { MONUMENTS_DATABASE, getLocalizedMonument } from '../../data/monumentsData';
 import { useTranslation } from '../../hooks/useTranslation';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 
@@ -55,6 +55,10 @@ export const MonumentScanner: React.FC<MonumentScannerProps> = ({
       stopCamera();
     };
   }, []);
+
+  const identifiedMonument = React.useMemo(() => {
+    return scanResult?.monument ? getLocalizedMonument(scanResult.monument, language) : null;
+  }, [scanResult?.monument, language]);
 
   // Attach MediaStream to video element when camera becomes active
   useEffect(() => {
@@ -490,7 +494,7 @@ export const MonumentScanner: React.FC<MonumentScannerProps> = ({
                 <div className="text-xs text-[#C46A4A] uppercase tracking-widest font-bold text-center">
                   {t['geminiAnalyzing'] || 'GEMINI VISION IS ANALYZING ARCHITECTURE...'}
                 </div>
-                <div className="text-[11px] text-white/60">Matching against 34+ heritage sites</div>
+                <div className="text-[11px] text-white/60">{t['matchingHeritageSites'] || 'Matching against 34+ heritage sites'}</div>
               </div>
             )}
           </div>
@@ -536,8 +540,9 @@ export const MonumentScanner: React.FC<MonumentScannerProps> = ({
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {['khatu-shyam-ji', 'badrinath', 'kedarnath', 'amarnath'].map((id) => {
-                  const m = MONUMENTS_DATABASE.find((item) => item.id === id);
-                  if (!m) return null;
+                  const rawM = MONUMENTS_DATABASE.find((item) => item.id === id);
+                  if (!rawM) return null;
+                  const m = getLocalizedMonument(rawM, language);
                   return (
                     <button
                       key={m.id}
@@ -596,7 +601,7 @@ export const MonumentScanner: React.FC<MonumentScannerProps> = ({
                 <span className="opacity-75">({scanResult.confidencePct}% CONFIDENCE)</span>
               )}
             </div>
-            <span className="text-[10px] text-amber-500/80 font-semibold uppercase">THRESHOLD: 75%</span>
+            <span className="text-[10px] text-amber-500/80 font-semibold uppercase">{t['threshold75'] || 'THRESHOLD: 75%'}</span>
           </div>
 
           <p className="text-xs opacity-85 leading-relaxed">
@@ -627,7 +632,7 @@ export const MonumentScanner: React.FC<MonumentScannerProps> = ({
       )}
 
       {/* CONFIDENTLY IDENTIFIED SCAN RESULT CARD */}
-      {scanResult && scanResult.identified && scanResult.monument && (
+      {scanResult && scanResult.identified && scanResult.monument && identifiedMonument && (
         <div className={`p-6 rounded-3xl border-2 border-[#7A9E7E] shadow-[0_0_40px_rgba(122,158,126,0.2)] animate-fade-in space-y-4 ${
           isDarkMode
             ? 'bg-[#2C2420]/90 text-[#F5EDE4]'
@@ -645,22 +650,22 @@ export const MonumentScanner: React.FC<MonumentScannerProps> = ({
 
           <div className="flex flex-col sm:flex-row gap-6 items-center">
             <ImageWithFallback
-              src={scanResult.monument.imageUrl}
-              alt={scanResult.monument.name}
-              monumentName={scanResult.monument.name}
+              src={identifiedMonument.imageUrl}
+              alt={identifiedMonument.name}
+              monumentName={identifiedMonument.name}
               referrerPolicy="no-referrer"
               className="w-full sm:w-48 h-36 object-cover rounded-2xl border border-[#C46A4A]/25 shadow-sm"
             />
 
             <div className="flex-1 space-y-2 text-left">
               <h2 className="text-2xl font-bold">
-                {scanResult.monument.name}
+                {identifiedMonument.name}
               </h2>
               <div className="text-xs text-[#7A9E7E] font-medium">
-                📍 {scanResult.monument.location}, {scanResult.monument.state} • Built in {scanResult.monument.era}
+                📍 {identifiedMonument.location}, {identifiedMonument.state} • {identifiedMonument.era}
               </div>
               <p className="text-xs opacity-80 leading-relaxed">
-                {scanResult.monument.shortDescription}
+                {identifiedMonument.shortDescription}
               </p>
               <div className="text-[11px] text-[#C46A4A] font-semibold">
                 💡 AI Note: {scanResult.aiNotes}

@@ -83,6 +83,24 @@ export interface QuizQuestion {
   explanation: string;
 }
 
+export interface MonumentLocalizedContent {
+  name: string;
+  location: string;
+  state: string;
+  era: string;
+  builder?: string;
+  shortDescription: string;
+  description?: string;
+  fullHistory: string;
+  architectureDetails: string;
+  culturalSignificance: string;
+  whyFamous: string;
+  bestMonthsReason?: string;
+  nearbyAttractions?: string[];
+  historicalFacts?: string[];
+  interestingFacts?: string[];
+}
+
 export interface Monument {
   id: string;
   name: string;
@@ -96,11 +114,13 @@ export interface Monument {
   unesco: boolean;
   builtCentury: string;
   shortDescription: string;
+  description?: string;
   fullHistory: string;
   architectureDetails: string;
   culturalSignificance: string;
   whyFamous: string;
   interestingFacts: string[];
+  historicalFacts?: string[];
   bestMonthsToVisit: string[];
   bestMonthsReason: string;
   imageUrl: string;
@@ -114,6 +134,7 @@ export interface Monument {
   };
   nearbyAttractions: string[];
   avgTicketPriceINR: number;
+  translations?: Partial<Record<LanguageCode, MonumentLocalizedContent>>;
 }
 
 export interface IndianState {

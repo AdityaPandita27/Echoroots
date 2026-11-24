@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ViewMode, Monument, TripItinerary, AppSettings, UserAuthProfile, CulturalStory, MockSupportTransaction } from './types';
 import { MONUMENTS_DATABASE } from './data/monumentsData';
 import { TRANSLATIONS } from './data/translations';
+import { useTranslation } from './hooks/useTranslation';
 import { updateExchangeRates } from './services/currencyService';
 
 // Layout & 3D Components
@@ -34,16 +35,23 @@ const SettingsModal = React.lazy(() => import('./components/modals/SettingsModal
 const AuthModal = React.lazy(() => import('./components/modals/AuthModal').then((m) => ({ default: m.AuthModal })));
 const OfflineRoutesModal = React.lazy(() => import('./components/modals/OfflineRoutesModal').then((m) => ({ default: m.OfflineRoutesModal })));
 
-const ViewLoadingFallback: React.FC = () => (
-  <div className="w-full h-80 flex items-center justify-center p-8 rounded-[2rem] bg-[#FAF8F4]/80 dark:bg-[#2C2420]/80 border border-[#C46A4A]/20 backdrop-blur-xl shadow-xl">
-    <div className="flex flex-col items-center gap-3">
-      <div className="w-9 h-9 rounded-full border-2 border-[#C46A4A] border-t-transparent animate-spin" />
-      <span className="text-xs font-bold text-[#C46A4A] uppercase tracking-wider animate-pulse">
-        LOADING ECHO EXPERIENCE...
-      </span>
+interface ViewLoadingFallbackProps {
+  language?: string;
+}
+
+const ViewLoadingFallback: React.FC<ViewLoadingFallbackProps> = ({ language }) => {
+  const t = useTranslation(language);
+  return (
+    <div className="w-full h-80 flex items-center justify-center p-8 rounded-[2rem] bg-[#FAF8F4]/80 dark:bg-[#2C2420]/80 border border-[#C46A4A]/20 backdrop-blur-xl shadow-xl">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-9 h-9 rounded-full border-2 border-[#C46A4A] border-t-transparent animate-spin" />
+        <span className="text-xs font-bold text-[#C46A4A] uppercase tracking-wider animate-pulse">
+          {t['loadingEchoExperience'] || 'LOADING ECHO EXPERIENCE...'}
+        </span>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const App: React.FC = () => {
   const [showIntro, setShowIntro] = useState<boolean>(false);
@@ -66,6 +74,8 @@ export const App: React.FC = () => {
       autoPlayIntro: true
     };
   });
+
+  const t = useTranslation(settings.language);
 
   // User Auth Profile State
   const [user, setUser] = useState<UserAuthProfile>(() => {
@@ -216,7 +226,6 @@ export const App: React.FC = () => {
 
   const handleSaveItinerary = (itinerary: TripItinerary) => {
     setSavedItineraries((prev) => [...prev, itinerary]);
-    const t = TRANSLATIONS[settings.language] || TRANSLATIONS['en'];
     showToast(t['itinerarySavedToast'] || 'Itinerary saved to My Journey!');
   };
 
@@ -302,7 +311,7 @@ export const App: React.FC = () => {
               isSidebarCollapsed ? 'lg:pl-24' : 'lg:pl-72'
             }`}>
               <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 transition-all duration-300">
-                <React.Suspense fallback={<ViewLoadingFallback />}>
+                <React.Suspense fallback={<ViewLoadingFallback language={settings.language} />}>
                   {activeView === 'discover' && (
                     <HomeHero
                       setActiveView={setActiveView}
@@ -503,7 +512,7 @@ export const App: React.FC = () => {
         onClose={() => setActiveSupportStory(null)}
         onSuccess={(tx) => {
           setMockSupportTransactions((prev) => [tx, ...prev]);
-          showToast(`Support sent to ${tx.artisanName}! (Demo Payment)`);
+          showToast(`${t['supportSentToArtisan'] || 'Support sent to'} ${tx.artisanName}! (${t['demoPayment'] || 'Demo Payment'})`);
         }}
       />
     )}

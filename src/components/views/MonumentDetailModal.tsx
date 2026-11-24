@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Monument, WeatherData, CurrencyCode, LanguageCode, CulturalStory } from '../../types';
-import { fetchLiveWeather } from '../../services/weatherService';
+import { fetchLiveWeather, translateWeatherCondition } from '../../services/weatherService';
 import { formatCurrency } from '../../services/currencyService';
 import { useTranslation } from '../../hooks/useTranslation';
 import { CULTURAL_STORIES_DATABASE } from '../../data/culturalStories';
+import { getLocalizedMonument } from '../../data/monumentsData';
 
 import { ImageWithFallback } from '../common/ImageWithFallback';
 
@@ -19,7 +20,7 @@ interface MonumentDetailModalProps {
 }
 
 export const MonumentDetailModal: React.FC<MonumentDetailModalProps> = ({
-  monument,
+  monument: rawMonument,
   onClose,
   onOpen3D,
   onStartQuiz,
@@ -31,6 +32,7 @@ export const MonumentDetailModal: React.FC<MonumentDetailModalProps> = ({
   const [activeTab, setActiveTab] = useState<'overview' | 'architecture' | 'weather' | 'facts'>('overview');
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
   const t = useTranslation(language);
+  const monument = React.useMemo(() => getLocalizedMonument(rawMonument, language), [rawMonument, language]);
 
   useEffect(() => {
     let isCurrent = true;
@@ -119,7 +121,7 @@ export const MonumentDetailModal: React.FC<MonumentDetailModalProps> = ({
               {monument.name}
             </h1>
             <div className="text-xs text-[#C46A4A] font-semibold">
-              📍 {formattedLocation} • Built by {monument.builder || 'Ancient Royal Masters'}
+              📍 {formattedLocation} • {t['builtBy'] || 'Built by'} {monument.builder || t['ancientRoyalMasters'] || 'Ancient Royal Masters'}
             </div>
           </div>
         </div>
@@ -146,7 +148,7 @@ export const MonumentDetailModal: React.FC<MonumentDetailModalProps> = ({
                     {t['liveWeatherAtSite'] || 'LIVE WEATHER'}
                   </div>
                   <div className="text-sm font-bold text-[#7A9E7E] dark:text-[#8FB393]">
-                    {weatherData.tempC}°C • {weatherData.condition}
+                    {weatherData.tempC}°C • {translateWeatherCondition(weatherData.condition, t)}
                   </div>
                 </div>
               )}
@@ -305,7 +307,7 @@ export const MonumentDetailModal: React.FC<MonumentDetailModalProps> = ({
                 </div>
                 <div>
                   <span className="opacity-50 block uppercase text-[10px] font-bold">{t['builder'] || 'BUILDER'}</span>
-                  <span className="font-bold">{monument.builder || 'Ancient Masters'}</span>
+                  <span className="font-bold">{monument.builder || t['ancientRoyalMasters'] || 'Ancient Royal Masters'}</span>
                 </div>
               </div>
 
@@ -336,7 +338,7 @@ export const MonumentDetailModal: React.FC<MonumentDetailModalProps> = ({
                       {weatherData.tempC}°C
                     </div>
                     <div className={`text-xs ${isDarkMode ? 'text-[#F5EDE4]/60' : 'text-[#2C2420]/60'}`}>
-                      {t['feelsLike'] || 'Feels like'} {weatherData.feelsLikeC}°C • {weatherData.condition}
+                      {t['feelsLike'] || 'Feels like'} {weatherData.feelsLikeC}°C • {translateWeatherCondition(weatherData.condition, t)}
                     </div>
                   </div>
 
@@ -406,7 +408,7 @@ export const MonumentDetailModal: React.FC<MonumentDetailModalProps> = ({
 
               {/* Historical facts list */}
               <div className="space-y-3">
-                {monument.historicalFacts.map((fact, idx) => (
+                {(monument.historicalFacts || monument.interestingFacts || []).map((fact, idx) => (
                   <div
                     key={idx}
                     className={`p-4 rounded-2xl border text-xs flex gap-3 items-start ${

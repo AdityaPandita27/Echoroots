@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Monument, LanguageCode } from '../../types';
 import { fetchLiveWeather } from '../../services/weatherService';
 import { useTranslation } from '../../hooks/useTranslation';
+import { getLocalizedMonument } from '../../data/monumentsData';
 
 interface MonumentViewer3DProps {
   monument: Monument;
@@ -14,7 +15,7 @@ interface MonumentViewer3DProps {
 }
 
 export const MonumentViewer3D: React.FC<MonumentViewer3DProps> = ({
-  monument,
+  monument: rawMonument,
   onClose,
   onOpenHistory,
   onOpenQuiz,
@@ -22,6 +23,7 @@ export const MonumentViewer3D: React.FC<MonumentViewer3DProps> = ({
   language = 'en'
 }) => {
   const t = useTranslation(language);
+  const monument = React.useMemo(() => getLocalizedMonument(rawMonument, language), [rawMonument, language]);
   const mountRef = useRef<HTMLDivElement | null>(null);
 
   // States
@@ -771,10 +773,10 @@ export const MonumentViewer3D: React.FC<MonumentViewer3DProps> = ({
         <div className="flex justify-between items-start gap-4">
           {/* LEFT: Quick Info Card */}
           <div className="pointer-events-auto max-w-xs p-4 rounded-2xl bg-[#0f231d]/60 border border-[#d4af37]/30 backdrop-blur-xl shadow-xl space-y-2 hidden sm:block animate-fade-in">
-            <div className="text-[10px] font-mono text-[#d4af37] uppercase tracking-widest">ARCHITECTURAL SNAPSHOT</div>
+            <div className="text-[10px] font-mono text-[#d4af37] uppercase tracking-widest">{t['architecturalSnapshot'] || 'ARCHITECTURAL SNAPSHOT'}</div>
             <p className="text-xs text-[#fefae0]/90 leading-relaxed font-light">{monument.shortDescription}</p>
             <div className="pt-2 border-t border-[#d4af37]/20 flex justify-between text-[11px] font-mono">
-              <span className="text-[#10b981]">ERA: {monument.era}</span>
+              <span className="text-[#10b981]">{t['eraBadge'] || 'ERA'}: {monument.era}</span>
               <span className="text-[#d4af37]">{monument.builtCentury}</span>
             </div>
           </div>
@@ -877,7 +879,7 @@ export const MonumentViewer3D: React.FC<MonumentViewer3DProps> = ({
           title={t['separateModelLayers'] || 'Separate model into architectural layers'}
         >
           <span>🏛️</span>
-          <span>EXPLORE ARCHITECTURE</span>
+          <span>{t['exploreArchitecture'] || 'EXPLORE ARCHITECTURE'}</span>
         </button>
 
         <button
@@ -888,21 +890,21 @@ export const MonumentViewer3D: React.FC<MonumentViewer3DProps> = ({
               : 'bg-[#080c0e]/80 border border-[#d4af37]/30 text-[#fefae0] hover:bg-[#d4af37] hover:text-[#080c0e]'
           }`}
         >
-          {isWireframe ? 'WIREFRAME' : 'SOLID'}
+          {isWireframe ? (t['wireframeLabel'] || 'WIREFRAME') : (t['solidLabel'] || 'SOLID')}
         </button>
 
         <button
           onClick={handleResetView}
           className="px-3 py-1.5 rounded-xl bg-[#080c0e]/80 border border-[#d4af37]/30 text-[#fefae0] hover:bg-[#10b981] hover:text-[#080c0e] transition-all cursor-pointer"
         >
-          ⌂ RESET
+          ⌂ {t['reset'] || 'RESET'}
         </button>
 
         <button
           onClick={toggleFullscreenMode}
           className="px-3 py-1.5 rounded-xl bg-[#080c0e]/80 border border-[#d4af37]/30 text-[#fefae0] hover:bg-[#d4af37] hover:text-[#080c0e] transition-all cursor-pointer"
         >
-          ⛶ FULLSCREEN
+          ⛶ {t['fullscreen'] || 'FULLSCREEN'}
         </button>
       </div>
 
@@ -911,7 +913,7 @@ export const MonumentViewer3D: React.FC<MonumentViewer3DProps> = ({
         <div className="absolute top-20 bottom-24 right-4 z-40 w-full max-w-md p-6 rounded-3xl bg-[#0f231d]/90 border border-[#d4af37]/50 backdrop-blur-2xl shadow-2xl overflow-y-auto space-y-6 text-xs animate-slide-in-right">
           <div className="flex justify-between items-center pb-3 border-b border-[#d4af37]/30">
             <h3 className="text-lg font-serif font-bold text-[#fefae0] uppercase tracking-wider flex items-center gap-2">
-              <span>📖</span> HISTORICAL RECORD
+              <span>📖</span> {t['historicalRecord'] || 'HISTORICAL RECORD'}
             </h3>
             <button
               onClick={() => setShowHistoryOverlay(false)}
@@ -929,13 +931,13 @@ export const MonumentViewer3D: React.FC<MonumentViewer3DProps> = ({
 
           {/* Architecture */}
           <div className="space-y-2">
-            <h4 className="font-serif font-bold text-sm text-[#10b981] uppercase">ARCHITECTURAL TRADITION</h4>
+            <h4 className="font-serif font-bold text-sm text-[#10b981] uppercase">{t['architecturalTradition'] || 'ARCHITECTURAL TRADITION'}</h4>
             <p className="text-[#fefae0]/90 leading-relaxed font-light">{monument.architectureDetails}</p>
           </div>
 
           {/* Key Facts */}
           <div className="space-y-2">
-            <h4 className="font-serif font-bold text-sm text-[#d4af37] uppercase">VERIFIED HERITAGE FACTS</h4>
+            <h4 className="font-serif font-bold text-sm text-[#d4af37] uppercase">{t['verifiedHeritageFacts'] || 'VERIFIED HERITAGE FACTS'}</h4>
             <ul className="space-y-1.5 list-disc pl-4 text-[#fefae0]/80">
               {monument.interestingFacts.map((fact, idx) => (
                 <li key={idx}>{fact}</li>
@@ -945,7 +947,7 @@ export const MonumentViewer3D: React.FC<MonumentViewer3DProps> = ({
 
           {/* Nearby Attractions */}
           <div className="space-y-2 pt-2 border-t border-[#d4af37]/20">
-            <h4 className="font-serif font-bold text-xs text-[#10b981] uppercase">NEARBY HERITAGE SITES</h4>
+            <h4 className="font-serif font-bold text-xs text-[#10b981] uppercase">{t['nearbyHeritageSites'] || 'NEARBY HERITAGE SITES'}</h4>
             <div className="flex flex-wrap gap-1.5">
               {monument.nearbyAttractions.map((attr, idx) => (
                 <span key={idx} className="px-2 py-1 rounded bg-[#080c0e] border border-[#d4af37]/30 text-[10px] text-[#fefae0]">

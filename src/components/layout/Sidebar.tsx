@@ -70,8 +70,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               onClick={toggleCollapse}
               className="w-7 h-7 rounded-full bg-[#C46A4A]/15 border border-[#C46A4A]/30 text-[#C46A4A] flex items-center justify-center text-xs hover:bg-[#C46A4A] hover:text-white transition-all duration-280 cursor-pointer shadow-xs"
-              title="Expand Sidebar"
-              aria-label="Expand Sidebar"
+              title={t['expandSidebar'] || 'Expand Sidebar'}
+              aria-label={t['expandSidebar'] || 'Expand Sidebar'}
               aria-expanded={false}
             >
               →
@@ -82,8 +82,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             onClick={toggleCollapse}
             className="w-7 h-7 rounded-full bg-[#C46A4A]/15 border border-[#C46A4A]/30 text-[#C46A4A] flex items-center justify-center text-xs hover:bg-[#C46A4A] hover:text-white transition-all duration-280 cursor-pointer shrink-0 shadow-xs"
-            title="Collapse Sidebar"
-            aria-label="Collapse Sidebar"
+            title={t['collapseSidebar'] || 'Collapse Sidebar'}
+            aria-label={t['collapseSidebar'] || 'Collapse Sidebar'}
             aria-expanded={true}
           >
             ←

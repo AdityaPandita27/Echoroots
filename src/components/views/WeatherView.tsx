@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { WeatherData, LanguageCode } from '../../types';
-import { searchLiveWeatherByQuery } from '../../services/weatherService';
+import { searchLiveWeatherByQuery, translateWeatherCondition } from '../../services/weatherService';
 import { useTranslation } from '../../hooks/useTranslation';
 
 interface WeatherViewProps {
@@ -180,9 +180,11 @@ export const WeatherView: React.FC<WeatherViewProps> = ({ isDarkMode = true, lan
               </span>
               <div>
                 <div className="text-4xl sm:text-5xl font-extrabold text-[#7A9E7E] tracking-tight">{weather.tempC}°C</div>
-                <div className="text-xs uppercase font-bold text-[#C46A4A] tracking-wider mt-0.5">{weather.condition}</div>
+                <div className="text-xs uppercase font-bold text-[#C46A4A] tracking-wider mt-0.5">
+                  {translateWeatherCondition(weather.condition, t)}
+                </div>
                 <div className={`text-[11px] font-medium mt-0.5 ${isDarkMode ? 'text-[#F5EDE4]/60' : 'text-[#2C2420]/60'}`}>
-                  Feels Like {weather.feelsLikeC}°C
+                  {t['feelsLike'] || 'Feels Like'} {weather.feelsLikeC}°C
                 </div>
               </div>
             </div>
@@ -234,7 +236,7 @@ export const WeatherView: React.FC<WeatherViewProps> = ({ isDarkMode = true, lan
                     {fc.tempMaxC}° <span className="text-xs font-normal opacity-60">/ {fc.tempMinC}°</span>
                   </div>
                   <div className={`text-[10px] truncate font-medium ${isDarkMode ? 'text-[#F5EDE4]/65' : 'text-[#2C2420]/65'}`}>
-                    {fc.condition}
+                    {translateWeatherCondition(fc.condition, t)}
                   </div>
                 </div>
               ))}
