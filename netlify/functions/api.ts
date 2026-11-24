@@ -276,7 +276,7 @@ Respond strictly in valid JSON format:
     console.log('[SCAN DEBUG] Gemini request sent (mimeType:', mimeType, 'dataLength:', cleanBase64.length, ')');
 
     const response = await ai.models.generateContent({
-      model: 'gemini-3.6-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: [
         promptText,
         {

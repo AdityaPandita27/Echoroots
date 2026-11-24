@@ -543,24 +543,27 @@ export const MonumentScanner: React.FC<MonumentScannerProps> = ({
                   const rawM = MONUMENTS_DATABASE.find((item) => item.id === id);
                   if (!rawM) return null;
                   const m = getLocalizedMonument(rawM, language);
+                  const sampleImageUrl = id === 'khatu-shyam-ji'
+                    ? 'https://commons.wikimedia.org/wiki/Special:FilePath/Khatushyam_Ji_Temple.jpg?width=1200'
+                    : m.imageUrl;
                   return (
                     <button
                       key={m.id}
                       onClick={() => {
                         stopCamera();
-                        setCapturedImage(m.imageUrl);
-                        processVisionScan(m.imageUrl);
+                        setCapturedImage(sampleImageUrl);
+                        processVisionScan(sampleImageUrl);
                       }}
                       className="group relative h-20 rounded-xl overflow-hidden border border-[#C46A4A]/25 hover:border-[#7A9E7E] transition-all duration-280 cursor-pointer"
                       aria-label={`Test with ${m.name}`}
                     >
                       <ImageWithFallback
-                        src={m.imageUrl}
+                        src={sampleImageUrl}
                         alt={m.name}
                         monumentName={m.name}
                         fallbackSrc={
                           id === 'khatu-shyam-ji'
-                            ? 'https://commons.wikimedia.org/wiki/Special:FilePath/Khatushyam_Ji_Temple.jpg?width=1200'
+                            ? m.imageUrl
                             : undefined
                         }
                         referrerPolicy="no-referrer"
