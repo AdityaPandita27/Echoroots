@@ -52,7 +52,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* LOGO & BRANDING */}
           <button
             onClick={() => setActiveView('home')}
-            aria-label="EchoRoots Home"
+            aria-label={t['appName'] ? `${t['appName']} Home` : (language === 'hi' ? 'इकोरूट्स होम' : 'EchoRoots Home')}
             className="flex items-center gap-3 group cursor-pointer text-left"
           >
             <div className="relative w-10 h-10 rounded-full bg-gradient-to-tr from-[#C46A4A] via-[#D4845E] to-[#7A9E7E] border border-white/30 flex items-center justify-center shadow-[0_4px_20px_rgba(196,106,74,0.35)] group-hover:scale-105 transition-all duration-280">
@@ -84,7 +84,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               { id: 'scan', label: t['arExperience'] || 'AR Experience' },
               { id: 'live_map', label: t['liveMap'] || 'Heritage Map' },
               { id: 'living_voices', label: t['stories'] || 'Stories' },
-              { id: 'about', label: t['about'] || 'About' }
+              { id: 'about', label: t['aboutEchoRoots'] || t['aboutEchoGuide'] || t['about'] || (language === 'hi' ? 'इकोरूट्स के बारे में' : 'About EchoRoots') }
             ].map((item) => {
               const isActive = activeView === item.id;
               return (
@@ -287,7 +287,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               { id: 'offline_maps', label: t['offlineMaps'] || 'Offline Maps', icon: '📥' },
               { id: 'weather', label: t['weather'] || 'Weather', icon: '🌤️' },
               { id: 'my_journey', label: t['myJourney'] || 'My Journey', icon: '📑' },
-              { id: 'about', label: t['aboutEchoGuide'] || 'About EchoGuide', icon: 'ℹ️' }
+              { id: 'about', label: t['aboutEchoRoots'] || t['aboutEchoGuide'] || (language === 'hi' ? 'इकोरूट्स के बारे में' : 'About EchoRoots'), icon: 'ℹ️' }
             ].map((item) => (
               <button
                 key={item.id}
@@ -307,6 +307,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>{item.label}</span>
               </button>
             ))}
+          </div>
+
+          {/* Quick Mobile Language Switcher */}
+          <div className="pt-3 border-t border-[#C46A4A]/15 flex items-center justify-between sm:hidden">
+            <button
+              onClick={() => {
+                setShowLangModal(true);
+                setMobileMenuOpen(false);
+              }}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#C46A4A]/10 text-xs font-semibold text-[#C46A4A]"
+            >
+              <span>🌐</span>
+              <span>{currentLangObj.nativeName} ({currentLangObj.code.toUpperCase()})</span>
+            </button>
+            <button
+              onClick={() => setIsDarkMode(!isDarkMode)}
+              className="p-2 rounded-xl bg-[#C46A4A]/10 text-xs text-[#C46A4A]"
+            >
+              {isDarkMode ? '🌙' : '☀️'}
+            </button>
           </div>
         </div>
       )}

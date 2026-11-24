@@ -30,57 +30,57 @@ export const AboutView: React.FC<AboutViewProps> = ({ setActiveView, isDarkMode 
   const t = useTranslation(language);
   const features = [
     {
-      title: 'AI Heritage Companion',
-      description: 'Powered by Gemini AI to answer questions on 34+ Indian monuments, royal dynasties, and architectural secrets in real time.',
+      title: t['aboutFeatCompanionTitle'] || 'AI Heritage Companion',
+      description: t['aboutFeatCompanionDesc'] || 'Powered by Gemini AI to answer questions on 34+ Indian monuments, royal dynasties, and architectural secrets in real time.',
       icon: Sparkles,
       color: 'text-[#C46A4A]',
       bg: 'bg-[#C46A4A]/10 border-[#C46A4A]/20'
     },
     {
-      title: 'AR Monument Scanner',
-      description: 'Instant browser-based WebAR recognition that identifies monuments, eras, and architectural features directly through your camera.',
+      title: t['aboutFeatScannerTitle'] || 'AR Monument Scanner',
+      description: t['aboutFeatScannerDesc'] || 'Instant browser-based WebAR recognition that identifies monuments, eras, and architectural features directly through your camera.',
       icon: Landmark,
       color: 'text-[#D4845E]',
       bg: 'bg-[#D4845E]/10 border-[#D4845E]/20'
     },
     {
-      title: 'Interactive Heritage Map',
-      description: 'High-precision Leaflet map covering monuments, historical coordinates, and state-by-state heritage directories across India.',
+      title: t['aboutFeatMapTitle'] || 'Interactive Heritage Map',
+      description: t['aboutFeatMapDesc'] || 'High-precision Leaflet map covering monuments, historical coordinates, and state-by-state heritage directories across India.',
       icon: Map,
       color: 'text-[#7A9E7E]',
       bg: 'bg-[#7A9E7E]/10 border-[#7A9E7E]/20'
     },
     {
-      title: 'Live Weather Radar',
-      description: 'Real-time temperature, wind speed, humidity, and 7-day climate forecasts for heritage locations powered by Open-Meteo.',
+      title: t['aboutFeatWeatherTitle'] || 'Live Weather Radar',
+      description: t['aboutFeatWeatherDesc'] || 'Real-time temperature, wind speed, humidity, and 7-day climate forecasts for heritage locations powered by Open-Meteo.',
       icon: CloudSun,
       color: 'text-[#C46A4A]',
       bg: 'bg-[#C46A4A]/10 border-[#C46A4A]/20'
     },
     {
-      title: 'Journey Planner',
-      description: 'Custom multi-day itineraries with estimated ticket costs, travel times, daily schedules, and multi-currency budget breakdowns.',
+      title: t['aboutFeatPlannerTitle'] || 'Journey Planner',
+      description: t['aboutFeatPlannerDesc'] || 'Custom multi-day itineraries with estimated ticket costs, travel times, daily schedules, and multi-currency budget breakdowns.',
       icon: Calendar,
       color: 'text-[#D4845E]',
       bg: 'bg-[#D4845E]/10 border-[#D4845E]/20'
     },
     {
-      title: 'Offline Support',
-      description: 'Downloadable vector map tiles, offline turn-by-turn waypoints, audio briefing guides, and emergency numbers for remote travel.',
+      title: t['aboutFeatOfflineTitle'] || 'Offline Support',
+      description: t['aboutFeatOfflineDesc'] || 'Downloadable vector map tiles, offline turn-by-turn waypoints, audio briefing guides, and emergency numbers for remote travel.',
       icon: WifiOff,
       color: 'text-[#7A9E7E]',
       bg: 'bg-[#7A9E7E]/10 border-[#7A9E7E]/20'
     },
     {
-      title: 'Heritage Stories',
-      description: 'Verbatim oral accounts and recorded traditions from 7th generation master artisans, desert bards, and community elders.',
+      title: t['aboutFeatStoriesTitle'] || 'Heritage Stories',
+      description: t['aboutFeatStoriesDesc'] || 'Verbatim oral accounts and recorded traditions from 7th generation master artisans, desert bards, and community elders.',
       icon: Volume2,
       color: 'text-[#C46A4A]',
       bg: 'bg-[#C46A4A]/10 border-[#C46A4A]/20'
     },
     {
-      title: 'Multilingual Experience',
-      description: 'Available in English, Hindi, and regional languages to make Indian heritage accessible to every citizen in their mother tongue.',
+      title: t['aboutFeatMultilingualTitle'] || 'Multilingual Experience',
+      description: t['aboutFeatMultilingualDesc'] || 'Available in English, Hindi, and regional languages to make Indian heritage accessible to every citizen in their mother tongue.',
       icon: Globe2,
       color: 'text-[#7A9E7E]',
       bg: 'bg-[#7A9E7E]/10 border-[#7A9E7E]/20'
@@ -88,12 +88,12 @@ export const AboutView: React.FC<AboutViewProps> = ({ setActiveView, isDarkMode 
   ];
 
   const techStack = [
-    { name: 'React', category: 'UI Framework', icon: Code2, badge: 'Frontend' },
-    { name: 'TypeScript', category: 'Type-Safe Logic', icon: Cpu, badge: 'Language' },
-    { name: 'Leaflet', category: 'Cartography & Maps', icon: Map, badge: 'GIS Engine' },
-    { name: 'Gemini AI', category: 'Vision & Conversational AI', icon: Sparkles, badge: 'Intelligence' },
-    { name: 'Open-Meteo', category: 'Live Climate Data', icon: CloudSun, badge: 'Weather API' },
-    { name: 'Tailwind CSS', category: 'Styling & Design Tokens', icon: Layers, badge: 'Styling' }
+    { name: 'React', category: t['uiFramework'] || 'UI Framework', icon: Code2, badge: 'Frontend' },
+    { name: 'TypeScript', category: t['typeSafeLogic'] || 'Type-Safe Logic', icon: Cpu, badge: 'Language' },
+    { name: 'Leaflet', category: t['cartographyMaps'] || 'Cartography & Maps', icon: Map, badge: 'GIS Engine' },
+    { name: 'Gemini AI', category: t['visionConversationalAi'] || 'Vision & Conversational AI', icon: Sparkles, badge: 'Intelligence' },
+    { name: 'Open-Meteo', category: t['liveClimateData'] || 'Live Climate Data', icon: CloudSun, badge: 'Weather API' },
+    { name: 'Tailwind CSS', category: t['stylingDesignTokens'] || 'Styling & Design Tokens', icon: Layers, badge: 'Styling' }
   ];
 
   const teamMembers = [
@@ -117,11 +117,31 @@ export const AboutView: React.FC<AboutViewProps> = ({ setActiveView, isDarkMode 
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
-            {t['aboutHeading'] || 'About'} <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D4845E] via-[#C46A4A] to-[#B85838]">EchoGuide</span>
+            {(() => {
+              const fullHeading = t['aboutEchoRoots'] || t['aboutEchoGuide'] || (language === 'hi' ? 'इकोरूट्स के बारे में' : `${t['aboutHeading'] || 'About'} EchoRoots`);
+              const brand = fullHeading.includes('इकोरूट्स') ? 'इकोरूट्स' : 'EchoRoots';
+              if (fullHeading.includes(brand)) {
+                const parts = fullHeading.split(brand);
+                return (
+                  <>
+                    {parts[0]}
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D4845E] via-[#C46A4A] to-[#B85838]">
+                      {brand}
+                    </span>
+                    {parts[1]}
+                  </>
+                );
+              }
+              return (
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D4845E] via-[#C46A4A] to-[#B85838]">
+                  {fullHeading}
+                </span>
+              );
+            })()}
           </h1>
 
           <p className="text-sm sm:text-base md:text-lg text-stone-300 leading-relaxed">
-            {t['aboutDescription'] || "EchoGuide is an immersive digital heritage companion dedicated to preserving and celebrating India's 5,000-year-old architectural and cultural legacy. By combining browser-native WebAR, conversational AI, interactive cartography, and living oral histories, we bring ancient monuments to life for travelers and citizens worldwide."}
+            {t['aboutDescription'] || (language === 'hi' ? "इकोरूट्स एक इमर्सिव डिजिटल हेरिटेज साथी है जो भारत की 5,000 साल पुरानी वास्तुकला और सांस्कृतिक विरासत को संरक्षित व प्रदर्शित करने के लिए समर्पित है। वेब-आधारित WebAR, संवादी एआई, इंटरैक्टिव मानचित्र और मौखिक इतिहास के संयोजन से, हम दुनियाभर के यात्रियों और नागरिकों के लिए प्राचीन स्मारकों को जीवंत बनाते हैं।" : "EchoRoots is an immersive digital heritage companion dedicated to preserving and celebrating India's 5,000-year-old architectural and cultural legacy. By combining browser-native WebAR, conversational AI, interactive cartography, and living oral histories, we bring ancient monuments to life for travelers and citizens worldwide.")}
           </p>
 
           <div className="flex flex-wrap gap-4 pt-2">

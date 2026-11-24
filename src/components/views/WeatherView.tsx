@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { WeatherData, LanguageCode } from '../../types';
-import { searchLiveWeatherByQuery, translateWeatherCondition } from '../../services/weatherService';
+import {
+  searchLiveWeatherByQuery,
+  translateWeatherCondition,
+  translateWeekday,
+  getWeatherMetricLabel,
+  getQuickLocationName,
+  getWeatherRecommendation
+} from '../../services/weatherService';
 import { useTranslation } from '../../hooks/useTranslation';
 
 interface WeatherViewProps {
@@ -44,6 +51,15 @@ export const WeatherView: React.FC<WeatherViewProps> = ({ isDarkMode = true, lan
   useEffect(() => {
     handleSearch('Khatu Shyam Ji');
   }, []);
+
+  const relativeMoistureLabel = getWeatherMetricLabel('relativeMoisture', language);
+  const surfaceWindLabel = getWeatherMetricLabel('surfaceWind', language);
+  const morningLightLabel = getWeatherMetricLabel('morningLight', language);
+  const duskTwilightLabel = getWeatherMetricLabel('duskTwilight', language);
+  const regionLabel = getWeatherMetricLabel('region', language);
+  const lastUpdatedLabel = getWeatherMetricLabel('lastUpdated', language);
+  const offlineCachedDataLabel = getWeatherMetricLabel('offlineCachedData', language);
+  const feelsLikeLabel = getWeatherMetricLabel('feelsLike', language);
 
   return (
     <div className="space-y-8 pb-16 animate-fade-in">
@@ -96,26 +112,29 @@ export const WeatherView: React.FC<WeatherViewProps> = ({ isDarkMode = true, lan
 
         {/* Quick Location Chips */}
         <div className="mt-4 flex flex-wrap justify-center gap-2 max-w-3xl mx-auto">
-          {quickLocations.map((loc) => (
-            <button
-              key={loc}
-              type="button"
-              onClick={() => {
-                setQuery(loc);
-                handleSearch(loc);
-              }}
-              aria-label={`Search weather for ${loc}`}
-              className={`px-3 py-1.5 rounded-full text-xs transition-all duration-280 cursor-pointer ${
-                query.toLowerCase() === loc.toLowerCase()
-                  ? 'bg-[#7A9E7E] text-[#1E1B18] font-bold shadow-md'
-                  : isDarkMode
-                  ? 'bg-[#1E1B18]/80 border border-[#C46A4A]/15 text-[#F5EDE4]/70 hover:bg-[#C46A4A] hover:text-white'
-                  : 'bg-white border border-[#C46A4A]/12 text-[#2C2420]/70 hover:bg-[#C46A4A]/10'
-              }`}
-            >
-              📍 {loc}
-            </button>
-          ))}
+          {quickLocations.map((loc) => {
+            const locDisplayName = getQuickLocationName(loc, language);
+            return (
+              <button
+                key={loc}
+                type="button"
+                onClick={() => {
+                  setQuery(loc);
+                  handleSearch(loc);
+                }}
+                aria-label={`Search weather for ${locDisplayName}`}
+                className={`px-3 py-1.5 rounded-full text-xs transition-all duration-280 cursor-pointer ${
+                  query.toLowerCase() === loc.toLowerCase()
+                    ? 'bg-[#7A9E7E] text-[#1E1B18] font-bold shadow-md'
+                    : isDarkMode
+                    ? 'bg-[#1E1B18]/80 border border-[#C46A4A]/15 text-[#F5EDE4]/70 hover:bg-[#C46A4A] hover:text-white'
+                    : 'bg-white border border-[#C46A4A]/12 text-[#2C2420]/70 hover:bg-[#C46A4A]/10'
+                }`}
+              >
+                📍 {locDisplayName}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -164,12 +183,12 @@ export const WeatherView: React.FC<WeatherViewProps> = ({ isDarkMode = true, lan
               </div>
 
               <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#C46A4A] via-[#D4845E] to-[#7A9E7E]">
-                {weather.city}
+                {getQuickLocationName(weather.city, language) || weather.city}
               </h2>
               <div className={`text-xs flex items-center gap-2 font-medium ${isDarkMode ? 'text-[#F5EDE4]/70' : 'text-[#2C2420]/70'}`}>
-                <span>📍 Region: {weather.state}</span>
+                <span>📍 {regionLabel}: {weather.state}</span>
                 <span>•</span>
-                <span>🕒 Last Updated: {weather.lastUpdated}</span>
+                <span>🕒 {lastUpdatedLabel}: {weather.lastUpdated === 'Offline Cached Data' ? offlineCachedDataLabel : weather.lastUpdated}</span>
               </div>
             </div>
 
@@ -181,22 +200,30 @@ export const WeatherView: React.FC<WeatherViewProps> = ({ isDarkMode = true, lan
               <div>
                 <div className="text-4xl sm:text-5xl font-extrabold text-[#7A9E7E] tracking-tight">{weather.tempC}°C</div>
                 <div className="text-xs uppercase font-bold text-[#C46A4A] tracking-wider mt-0.5">
-                  {translateWeatherCondition(weather.condition, t)}
+                  {translateWeatherCondition(weather.condition, language, t)}
                 </div>
                 <div className={`text-[11px] font-medium mt-0.5 ${isDarkMode ? 'text-[#F5EDE4]/60' : 'text-[#2C2420]/60'}`}>
-                  {t['feelsLike'] || 'Feels Like'} {weather.feelsLikeC}°C
+                  {feelsLikeLabel} {weather.feelsLikeC}°C
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Dynamically Generated Heritage Weather Recommendation */}
+          <div className="relative z-10 p-4 rounded-2xl bg-[#C46A4A]/10 border border-[#C46A4A]/25 text-xs flex items-center gap-3 shadow-inner">
+            <span className="text-lg shrink-0">🧭</span>
+            <div className="leading-relaxed font-medium">
+              {getWeatherRecommendation(weather, language)}
             </div>
           </div>
 
           {/* Key Metrics Grid */}
           <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
-              { icon: '💧', label: t['humidity'] || 'HUMIDITY', value: `${weather.humidityPct}%`, sub: 'Relative Moisture', color: 'text-[#7A9E7E]' },
-              { icon: '💨', label: t['windSpeed'] || 'WIND SPEED', value: `${weather.windSpeedKmh} km/h`, sub: 'Surface Wind', color: 'text-[#7A9E7E]' },
-              { icon: '🌅', label: t['sunrise'] || 'SUNRISE', value: weather.sunrise, sub: 'Morning Light', color: isDarkMode ? 'text-[#F5EDE4]' : 'text-[#2C2420]' },
-              { icon: '🌇', label: t['sunset'] || 'SUNSET', value: weather.sunset, sub: 'Dusk Twilight', color: isDarkMode ? 'text-[#F5EDE4]' : 'text-[#2C2420]' }
+              { icon: '💧', label: t['humidity'] || 'HUMIDITY', value: `${weather.humidityPct}%`, sub: relativeMoistureLabel, color: 'text-[#7A9E7E]' },
+              { icon: '💨', label: t['windSpeed'] || 'WIND SPEED', value: `${weather.windSpeedKmh} km/h`, sub: surfaceWindLabel, color: 'text-[#7A9E7E]' },
+              { icon: '🌅', label: t['sunrise'] || 'SUNRISE', value: weather.sunrise, sub: morningLightLabel, color: isDarkMode ? 'text-[#F5EDE4]' : 'text-[#2C2420]' },
+              { icon: '🌇', label: t['sunset'] || 'SUNSET', value: weather.sunset, sub: duskTwilightLabel, color: isDarkMode ? 'text-[#F5EDE4]' : 'text-[#2C2420]' }
             ].map((m, i) => (
               <div
                 key={i}
@@ -231,12 +258,12 @@ export const WeatherView: React.FC<WeatherViewProps> = ({ isDarkMode = true, lan
                       : 'bg-[#FAF8F4]/90 border-[#C46A4A]/12 hover:border-[#C46A4A]/30'
                   }`}
                 >
-                  <div className="text-xs font-bold text-[#C46A4A]">{fc.day}</div>
+                  <div className="text-xs font-bold text-[#C46A4A]">{translateWeekday(fc.day, language)}</div>
                   <div className="text-sm font-extrabold text-[#7A9E7E]">
                     {fc.tempMaxC}° <span className="text-xs font-normal opacity-60">/ {fc.tempMinC}°</span>
                   </div>
                   <div className={`text-[10px] truncate font-medium ${isDarkMode ? 'text-[#F5EDE4]/65' : 'text-[#2C2420]/65'}`}>
-                    {translateWeatherCondition(fc.condition, t)}
+                    {translateWeatherCondition(fc.condition, language, t)}
                   </div>
                 </div>
               ))}
@@ -247,3 +274,5 @@ export const WeatherView: React.FC<WeatherViewProps> = ({ isDarkMode = true, lan
     </div>
   );
 };
+
+export default WeatherView;

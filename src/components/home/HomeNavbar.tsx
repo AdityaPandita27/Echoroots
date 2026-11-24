@@ -41,7 +41,7 @@ export const HomeNavbar: React.FC<HomeNavbarProps> = ({
     { id: 'ar', label: t['arExperience'] || 'AR Experience', view: 'scan' as ViewMode, icon: Camera },
     { id: 'map', label: t['heritageMap'] || 'Heritage Map', view: 'live_map' as ViewMode, icon: Map },
     { id: 'stories', label: t['stories'] || 'Stories', view: 'living_voices' as ViewMode, icon: BookOpen },
-    { id: 'about', label: t['about'] || 'About', view: 'about' as ViewMode, icon: Info }
+    { id: 'about', label: t['aboutEchoRoots'] || t['aboutEchoGuide'] || t['about'] || (language === 'hi' ? 'इकोरूट्स के बारे में' : 'About EchoRoots'), view: 'about' as ViewMode, icon: Info }
   ];
 
   return (
@@ -63,7 +63,7 @@ export const HomeNavbar: React.FC<HomeNavbarProps> = ({
               <Sparkles className="w-4 h-4 text-white" />
             </div>
             <span className="text-base font-extrabold tracking-tight text-[#2C2420] group-hover:text-[#C46A4A] transition-colors duration-280">
-              EchoRoots
+              {t['appName'] || (language === 'hi' ? 'इकोरूट्स' : 'EchoRoots')}
             </span>
           </button>
 

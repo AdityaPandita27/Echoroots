@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Monument, WeatherData, CurrencyCode, LanguageCode, CulturalStory } from '../../types';
-import { fetchLiveWeather, translateWeatherCondition } from '../../services/weatherService';
+import { fetchLiveWeather, translateWeatherCondition, translateWeekday } from '../../services/weatherService';
 import { formatCurrency } from '../../services/currencyService';
 import { useTranslation } from '../../hooks/useTranslation';
 import { CULTURAL_STORIES_DATABASE } from '../../data/culturalStories';
@@ -359,7 +359,7 @@ export const MonumentDetailModal: React.FC<MonumentDetailModalProps> = ({
                           isDarkMode ? 'bg-[#C46A4A]/10 border-[#C46A4A]/15' : 'bg-[#C46A4A]/8 border-[#C46A4A]/12'
                         }`}
                       >
-                        <div className="text-[#C46A4A] font-bold truncate">{f.day}</div>
+                        <div className="text-[#C46A4A] font-bold truncate">{translateWeekday(f.day, language)}</div>
                         <div className={`font-bold my-1 ${isDarkMode ? 'text-[#F5EDE4]' : 'text-[#2C2420]'}`}>{f.tempMaxC}°</div>
                         <div className={`text-[10px] ${isDarkMode ? 'text-[#F5EDE4]/40' : 'text-[#2C2420]/40'}`}>{f.tempMinC}°</div>
                       </div>

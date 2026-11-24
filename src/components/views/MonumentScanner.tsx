@@ -318,7 +318,7 @@ export const MonumentScanner: React.FC<MonumentScannerProps> = ({
               {t['cameraDeniedTitle'] || 'Camera Access Permission Required'}
             </h3>
             <p className="text-xs text-amber-100/70 leading-relaxed">
-              {t['cameraDeniedDesc'] || 'EchoRoots requires camera access to scan heritage sites. Please enable camera permission in your browser address bar settings and click Retry.'}
+              {t['cameraDeniedDesc'] || (language === 'hi' ? 'विरासत स्थलों को स्कैन करने के लिए इकोरूट्स को कैमरा एक्सेस की आवश्यकता है। कृपया अपनी ब्राउज़र सेटिंग्स में कैमरा अनुमति सक्षम करें और पुनः प्रयास करें।' : 'EchoRoots requires camera access to scan heritage sites. Please enable camera permission in your browser address bar settings and click Retry.')}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <button
@@ -397,7 +397,7 @@ export const MonumentScanner: React.FC<MonumentScannerProps> = ({
               {t['cameraInsecureTitle'] || 'Secure Connection Required (HTTPS)'}
             </h3>
             <p className="text-xs text-amber-100/70 leading-relaxed">
-              {t['cameraInsecureDesc'] || 'Browsers restrict camera access to secure connections (HTTPS or localhost). Please access EchoRoots via HTTPS or use image upload.'}
+              {t['cameraInsecureDesc'] || (language === 'hi' ? 'ब्राउज़र कैमरा एक्सेस को सुरक्षित कनेक्शन (HTTPS या localhost) तक सीमित करते हैं। कृपया HTTPS के माध्यम से इकोरूट्स तक पहुंचें या छवि अपलोड करें।' : 'Browsers restrict camera access to secure connections (HTTPS or localhost). Please access EchoRoots via HTTPS or use image upload.')}
             </p>
             <button
               onClick={() => fileInputRef.current?.click()}
@@ -538,8 +538,8 @@ export const MonumentScanner: React.FC<MonumentScannerProps> = ({
               <span className="text-xs text-[#C46A4A] uppercase tracking-widest block font-bold">
                 {t['orTestWithSample'] || 'OR TEST WITH SAMPLE MONUMENT & TEMPLE PHOTOS:'}
               </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {['khatu-shyam-ji', 'badrinath', 'kedarnath', 'amarnath'].map((id) => {
+              <div className="grid grid-cols-3 gap-2.5">
+                {['taj-mahal', 'kedarnath', 'khatu-shyam-ji'].map((id) => {
                   const rawM = MONUMENTS_DATABASE.find((item) => item.id === id);
                   if (!rawM) return null;
                   const m = getLocalizedMonument(rawM, language);
@@ -558,6 +558,11 @@ export const MonumentScanner: React.FC<MonumentScannerProps> = ({
                         src={m.imageUrl}
                         alt={m.name}
                         monumentName={m.name}
+                        fallbackSrc={
+                          id === 'khatu-shyam-ji'
+                            ? 'https://commons.wikimedia.org/wiki/Special:FilePath/Khatushyam_Ji_Temple.jpg?width=1200'
+                            : undefined
+                        }
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                       />

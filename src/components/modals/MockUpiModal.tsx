@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CulturalStory, LanguageCode, MockSupportTransaction } from '../../types';
 import { useTranslation } from '../../hooks/useTranslation';
+import { getLocalizedArtisanName } from '../../data/artisanTranslations';
 
 interface MockUpiModalProps {
   story: CulturalStory;
@@ -117,7 +118,7 @@ export const MockUpiModal: React.FC<MockUpiModalProps> = ({
               <div className="text-[10px] font-bold uppercase tracking-widest text-[#7A9E7E] dark:text-[#8FB393]">
                 {t['mockPaymentBadge'] || 'DEMO UPI PAYMENT'}
               </div>
-              <h3 className="font-bold text-base sm:text-lg">{story.speaker}</h3>
+              <h3 className="font-bold text-base sm:text-lg">{getLocalizedArtisanName(story.speaker, language)}</h3>
             </div>
           </div>
           {step !== 'processing' && (

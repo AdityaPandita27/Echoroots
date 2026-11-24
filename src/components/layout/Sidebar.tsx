@@ -45,7 +45,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'offline_maps', label: t['offlineMaps'] || 'Offline Map Data', icon: '📥' },
     { id: 'weather', label: t['weather'] || 'Weather', icon: '🌤️' },
     { id: 'my_journey', label: t['myJourney'] || 'My Journey', icon: '📑' },
-    { id: 'about', label: t['aboutEchoGuide'] || 'About EchoGuide', icon: 'ℹ️' }
+    { id: 'about', label: t['aboutEchoRoots'] || t['aboutEchoGuide'] || (language === 'hi' ? 'इकोरूट्स के बारे में' : 'About EchoRoots'), icon: 'ℹ️' }
   ];
 
   return (

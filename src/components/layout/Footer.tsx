@@ -26,7 +26,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveView, language = 'en' }
                 <Sparkles className="w-4 h-4 text-white" />
               </div>
               <span className="text-xl font-extrabold tracking-tight text-[#2C2420]">
-                EchoGuide
+                {t['appName'] || (language === 'hi' ? 'इकोरूट्स' : 'EchoRoots')}
               </span>
             </div>
 
@@ -82,7 +82,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveView, language = 'en' }
                   onClick={() => setActiveView('about')}
                   className="hover:text-[#C46A4A] transition-colors duration-280 cursor-pointer"
                 >
-                  {t['about'] || 'About Us'}
+                  {t['aboutEchoRoots'] || t['aboutEchoGuide'] || t['about'] || (language === 'hi' ? 'इकोरूट्स के बारे में' : 'About EchoRoots')}
                 </button>
               </li>
             </ul>
@@ -110,7 +110,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveView, language = 'en' }
         {/* Bottom Bar Divider & Copyright */}
         <div className="pt-8 border-t border-[#C46A4A]/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#2C2420]/50">
           <div className="flex items-center gap-1">
-            <span>{t['copyrightBuiltWith'] || '© 2025 EchoGuide. Built with'}</span>
+            <span>{t['copyrightBuiltWith'] || (language === 'hi' ? '© 2025 इकोरूट्स. निर्मित' : '© 2025 EchoRoots. Built with')}</span>
             <Heart className="w-3.5 h-3.5 text-[#C46A4A] fill-[#C46A4A]" />
             <span>{t['forIndiasHeritage'] || "for India's heritage."}</span>
           </div>

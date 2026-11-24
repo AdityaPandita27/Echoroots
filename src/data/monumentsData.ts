@@ -1816,7 +1816,7 @@ export const MONUMENTS_DATABASE: Monument[] = [
     ],
     bestMonthsToVisit: ['October', 'November', 'December', 'January', 'February', 'March'],
     bestMonthsReason: 'Pleasant winter climate and aligns with the grand Phalgun Fair celebration.',
-    imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Khatu_Shyam_Temple.jpg?width=1200',
+    imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Khatushyamji.jpg?width=1200',
     threeDModelKey: 'khatu_shyam',
     quiz: [
       {

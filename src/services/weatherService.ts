@@ -1,18 +1,29 @@
-import { WeatherData, Coordinates } from '../types';
+import { WeatherData, Coordinates, LanguageCode } from '../types';
+import {
+  translateWeatherCondition as translateWeatherConditionInternal,
+  translateWeekday,
+  getWeatherMetricLabel,
+  getQuickLocationName,
+  getWeatherRecommendation
+} from '../data/weatherTranslations';
 
-export function translateWeatherCondition(condition: string, t: Record<string, string>): string {
+export {
+  translateWeekday,
+  getWeatherMetricLabel,
+  getQuickLocationName,
+  getWeatherRecommendation
+};
+
+export function translateWeatherCondition(
+  condition: string,
+  tOrLang?: Record<string, string> | LanguageCode | string,
+  maybeT?: Record<string, string>
+): string {
   if (!condition) return condition;
-  const lower = condition.toLowerCase();
-  if (lower.includes('clear sky')) return t['weatherConditionClearSky'] || condition;
-  if (lower.includes('mainly clear')) return t['weatherConditionMainlyClear'] || condition;
-  if (lower.includes('partly cloudy')) return t['weatherConditionPartlyCloudy'] || condition;
-  if (lower.includes('overcast')) return t['weatherConditionOvercast'] || condition;
-  if (lower.includes('fog')) return t['weatherConditionFoggy'] || condition;
-  if (lower.includes('drizzle')) return t['weatherConditionDrizzle'] || condition;
-  if (lower.includes('thunderstorm')) return t['weatherConditionThunderstorm'] || condition;
-  if (lower.includes('rain')) return t['weatherConditionRain'] || condition;
-  if (lower.includes('sunny')) return t['weatherConditionSunny'] || condition;
-  return condition;
+  if (typeof tOrLang === 'string') {
+    return translateWeatherConditionInternal(condition, tOrLang, maybeT);
+  }
+  return translateWeatherConditionInternal(condition, 'en', tOrLang as Record<string, string>);
 }
 
 // Simple in-memory cache: cacheKey -> { data: WeatherData, timestamp: number }

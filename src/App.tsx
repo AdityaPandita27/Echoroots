@@ -411,6 +411,7 @@ export const App: React.FC = () => {
 
                   {activeView === 'about' && (
                     <AboutView
+                      key={settings.language}
                       setActiveView={setActiveView}
                       isDarkMode={settings.isDarkMode}
                       language={settings.language}

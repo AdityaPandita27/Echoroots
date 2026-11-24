@@ -4,6 +4,7 @@ import { MONUMENTS_DATABASE, getLocalizedMonument } from '../../data/monumentsDa
 import { formatCurrency } from '../../services/currencyService';
 import { useTranslation } from '../../hooks/useTranslation';
 import { ImageWithFallback } from '../common/ImageWithFallback';
+import { getLocalizedArtisanName, getLocalizedArtisanCraft } from '../../data/artisanTranslations';
 
 interface MyJourneyViewProps {
   savedMonumentIds: string[];
@@ -276,9 +277,9 @@ export const MyJourneyView: React.FC<MyJourneyViewProps> = ({
                 >
                   <div className="flex justify-between items-start">
                     <div>
-                      <div className="font-bold text-sm text-[#C46A4A] truncate">{tx.artisanName}</div>
+                      <div className="font-bold text-sm text-[#C46A4A] truncate">{getLocalizedArtisanName(tx.artisanName, language)}</div>
                       <div className="text-[11px] text-[#2C2420]/60 dark:text-[#F5EDE4]/60 font-medium">
-                        🎨 {tx.craft}
+                        🎨 {getLocalizedArtisanCraft(tx.craft, language)}
                       </div>
                     </div>
                     <div className="text-right shrink-0">

@@ -3,6 +3,7 @@ import { CulturalStory, LanguageCode, Monument } from '../../types';
 import { CULTURAL_STORIES_DATABASE } from '../../data/culturalStories';
 import { MONUMENTS_DATABASE } from '../../data/monumentsData';
 import { useTranslation } from '../../hooks/useTranslation';
+import { getLocalizedArtisanName } from '../../data/artisanTranslations';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { Play, Pause, Heart, Landmark, Sparkles, Volume2, Mic, MapPin } from 'lucide-react';
 
@@ -160,7 +161,7 @@ export const LivingVoicesView: React.FC<LivingVoicesViewProps> = ({
 
             <div className="absolute bottom-4 left-4 right-4 text-white space-y-1">
               <div className="text-xs font-bold text-[#D4845E] uppercase tracking-wider">
-                {activeStory.speaker}
+                {getLocalizedArtisanName(activeStory.speaker, language)}
               </div>
               <div className="text-[11px] opacity-90">
                 {getLocalized(activeStory.role)}
@@ -175,7 +176,7 @@ export const LivingVoicesView: React.FC<LivingVoicesViewProps> = ({
                 {getLocalized(activeStory.title)}
               </h2>
               <div className="text-xs text-[#C46A4A] font-bold tracking-wide mt-1 uppercase">
-                {activeStory.speaker} • {getLocalized(activeStory.role)}
+                {getLocalizedArtisanName(activeStory.speaker, language)} • {getLocalized(activeStory.role)}
               </div>
             </div>
 
@@ -307,7 +308,7 @@ export const LivingVoicesView: React.FC<LivingVoicesViewProps> = ({
                   </div>
                   <h4 className="font-bold text-sm leading-snug truncate">{titleText}</h4>
                   <div className={`text-[11px] truncate ${isSelected ? 'text-white/80' : 'opacity-70'}`}>
-                    {story.speaker} • {story.region}
+                    {getLocalizedArtisanName(story.speaker, language)} • {story.region}
                   </div>
                 </div>
               </div>
